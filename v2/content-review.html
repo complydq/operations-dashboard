@@ -828,7 +828,7 @@ body{background:var(--bg);color:var(--ink);font-size:13px;line-height:20px}
   <div class="row" id="cr-gate-row" hidden></div>
 </div></div>
 <div id="app"></div>
-<script>window.__CR__={"posts": {"batches": []}, "firebase": {"apiKey": "AIzaSyCydf1Srd8Ed_qNwrTaUKBWmoeCzQjWSXM", "authDomain": "content-review-f9849.firebaseapp.com", "projectId": "content-review-f9849", "storageBucket": "content-review-f9849.firebasestorage.app", "messagingSenderId": "262568676888", "appId": "1:262568676888:web:6274e02156043a3ce67d6d"}, "emulator": null};</script>
+<script>window.__CR__={"posts": {"batches": []}, "firebase": {"project": "ops"}, "emulator": null};</script>
 <script>
 (function(){
   var set=function(t){document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');};
@@ -964,12 +964,13 @@ window.__crReady.then(function(){(()=>{var c=t=>String(t??"").replace(/&/g,"&amp
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import { firebaseConfig } from './firebase-config.js';
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, memoryLocalCache,
   collection, doc, getDoc, getDocs, writeBatch, setDoc, updateDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 
-const CFG = window.__CR__.firebase;
-const app = initializeApp(CFG, 'content-review');
+// The Ops project and the Ops sign in. This frame shares the dashboard's origin, so the Ops session is already here.
+const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 let db;
 try { db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true, localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
@@ -983,10 +984,7 @@ function gate(state, title, text, buttons) {
   const row = $('cr-gate-row'); row.innerHTML = ''; row.hidden = !buttons || !buttons.length;
   (buttons || []).forEach((b) => { const el = b.el || document.createElement('button'); if (!b.el) { el.type = 'button'; el.className = 'btn ' + (b.main ? 'btn-main' : 'btn-quiet'); el.textContent = b.label; el.addEventListener('click', b.onClick); } row.appendChild(el); });
 }
-const signInBtn = { label: 'Sign In With Google', main: true, onClick: async () => {
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (e) { if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') gate('out', 'Sign In', 'The sign in did not finish. Allow pop ups for this site and try again.', [signInBtn]); }
-} };
+const reloadBtn = { label: 'Reload', main: true, onClick: () => location.reload() };
 
 let started = false, me = null, person = null;
 const first = (u) => { const raw = (u.displayName || (u.email || '').split('@')[0] || '').split(/[ ._]/)[0]; return raw ? raw[0].toUpperCase() + raw.slice(1) : 'Reviewer'; };
@@ -998,8 +996,8 @@ function mapDoc(d) {
   return t;
 }
 const photo = () => { const u = auth.currentUser && auth.currentUser.photoURL; return u && /^https:\/\//.test(u) && u.length <= 500 ? { photo: u } : {}; };
-const bcol = (b, n) => collection(db, 'batches', b, n);
-const bdoc = (b, n, i) => doc(db, 'batches', b, n, i);
+const bcol = (b, n) => collection(db, 'crBatches', b, n);
+const bdoc = (b, n, i) => doc(db, 'crBatches', b, n, i);
 
 window.__crBackend = async () => {
   const uid = auth.currentUser.uid;
@@ -1046,7 +1044,7 @@ async function uploadFile(file, btn) {
       if (!b || !b.id || !b.title || !Array.isArray(b.posts) || !b.posts.length) throw new Error('Each batch needs an id, a title and posts.');
       b.posts.forEach((p) => { if (!p.post_id || !p.who || !p.caption) throw new Error('Every post needs post_id, who and caption.'); });
       let w = writeBatch(db), n = 0;
-      w.set(doc(db, 'batches', b.id), { id: b.id, title: b.title, rounds: b.rounds || [], postCount: b.posts.length, updatedAt: serverTimestamp(), updatedBy: me.email });
+      w.set(doc(db, 'crBatches', b.id), { id: b.id, title: b.title, rounds: b.rounds || [], postCount: b.posts.length, updatedAt: serverTimestamp(), updatedBy: me.email });
       for (const [i, p] of b.posts.entries()) {
         w.set(bdoc(b.id, 'posts', p.post_id), { ...p, n: p.n || i + 1 });
         total += 1; n += 1;
@@ -1078,7 +1076,7 @@ function addAdminButton() {
 
 async function loadBatches() {
   const out = window.__CR__.posts.batches; out.length = 0;
-  const snap = await getDocs(collection(db, 'batches'));
+  const snap = await getDocs(collection(db, 'crBatches'));
   const rows = [];
   for (const d of snap.docs) {
     const b = d.data(); const ps = await getDocs(bcol(d.id, 'posts'));
@@ -1111,20 +1109,17 @@ async function startApp(user, p) {
 }
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user) { started = false; return gate('out', 'Sign In', 'Sign in with your Google account to review posts.', [signInBtn]); }
+  if (!user) { started = false; return gate('out', 'Sign In Needed', 'Sign in to the dashboard, then open Content Review again.', [reloadBtn]); }
   if (started) return;
-  let p = null;
-  try {
-    const s = await getDoc(doc(db, 'people', (user.email || '').toLowerCase()));
-    p = s.exists() ? s.data() : null;
-  } catch (e) {
-    if (!e || e.code !== 'permission-denied') return gate('error', 'Could Not Check Sign In', 'Check your connection and reload.', [{ label: 'Reload', main: true, onClick: () => location.reload() }]);
-  }
-  if (!user.emailVerified || !p) {
-    const email = user.email || 'this account';
-    await signOut(auth);
-    return gate('denied', 'Not Approved', email + ' is not approved for Content Review. Ask Geri to add this email.', [signInBtn]);
-  }
+  const email = (user.email || '').toLowerCase();
+  // Same check as the dashboard sign in: the email must be on the Ops approved list.
+  let ok = false;
+  try { ok = user.emailVerified && (await getDoc(doc(db, 'approvedEmails', email))).exists(); }
+  catch (e) { if (!e || e.code !== 'permission-denied') return gate('error', 'Could Not Check Sign In', 'Check your connection and reload.', [reloadBtn]); }
+  if (!ok) return gate('denied', 'Not Approved', (email || 'This account') + ' is not on the approved list. Ask Geri to add this email.');
+  // Approval and admin rights are optional. No document means a reviewer who cannot approve.
+  let p = {};
+  try { const s = await getDoc(doc(db, 'crPeople', email)); if (s.exists()) p = s.data(); } catch (e) {}
   startApp(user, p);
 });
 </script>
