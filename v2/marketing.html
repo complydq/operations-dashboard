@@ -242,7 +242,7 @@
 }
 :root{
   --bg:#ffffff; --surface:#ffffff; --ink:#131a2a; --muted:#5b657a; --line:#dfe3ec;
-  --seg:#f3f5f8; --seg-on:#ffffff; --scrim:rgba(19,26,42,.32);
+  --seg:#f3f5f8; --seg-on:#ffffff; --wid:#f3f5f8; --scrim:rgba(19,26,42,.32);
   --good:#1f9d55; --warn:#b36b00; --crit:#d93025; --shadow:none;
   --accent:#2f4bd8; --accent-soft:rgba(47,75,216,.1); --client:#f97316;
   --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --sgray:#a8a7a1; --axis:rgba(19,26,42,.22);
@@ -251,18 +251,18 @@
 }
 :root[data-theme="dark"]{
   --bg:#0f131a; --surface:#1a202b; --ink:#e8ecf3; --muted:#a6b0c2; --line:#2c3545;
-  --seg:#1a202b; --seg-on:#26324a; --scrim:rgba(0,0,0,.55);
+  --seg:#1a202b; --seg-on:#26324a; --wid:#1a202b; --scrim:rgba(0,0,0,.55);
   --good:#32d74b; --warn:#ffb340; --crit:#ff6961; --shadow:none;
   --accent:#8fb4ff; --accent-soft:rgba(143,180,255,.16);
   --s1:#3987e5; --s2:#d95926; --s3:#199e70; --sgray:#6b6a66; --axis:rgba(255,255,255,.22); color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 /* top */
 .app{height:100%}
-.wrap{max-width:1380px;margin:0 auto}
+.wrap{max-width:1380px;margin:0}
 .appname{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:750;letter-spacing:-.025em;line-height:1.1;margin-bottom:16px}
 .app-logo{width:40px;height:40px;flex:none;display:block}
 .app-logo svg{width:100%;height:100%;display:block}
@@ -280,19 +280,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sw[aria-selected="true"] .sw-name{max-width:160px;opacity:1;margin-left:12px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 /* main */
-.main{height:100%;overflow-y:auto;padding:28px clamp(16px,4vw,44px) 56px}
+.main{height:100%;overflow-y:auto;padding:18px 22px 116px}
 .badge{font-size:12px;color:var(--muted);background:var(--seg);padding:4px 10px;border-radius:999px}
-.seg{display:inline-flex;background:var(--seg);border-radius:10px;padding:2px;gap:2px;max-width:100%;overflow-x:auto}
-.seg button{border:0;background:transparent;padding:6px 16px;border-radius:8px;font-weight:550;font-size:14px;white-space:nowrap;color:var(--muted);transition:all .15s}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);max-width:100%;overflow-x:auto}
+.tabs button{border:1px solid transparent;border-bottom-color:var(--line);background:var(--wid);min-width:112px;padding:9px 14px;border-radius:12px 12px 0 0;margin-bottom:-1px;font-weight:500;font-size:13px;white-space:nowrap;color:var(--muted);transition:background .15s,color .15s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--bg);border-color:var(--line);border-bottom-color:var(--bg);color:var(--ink);font-weight:600}
+.seg{display:inline-flex;background:var(--wid);border-radius:8px;padding:2px;gap:2px;max-width:100%;overflow-x:auto}
+.seg button{border:0;background:transparent;padding:7px 14px;border-radius:6px;font-weight:500;font-size:13px;white-space:nowrap;color:var(--muted);transition:all .15s}
 .seg button[aria-selected="true"]{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
-.section{margin-top:30px}
-.section>h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}
-.grid{display:grid;gap:14px}
+.section{margin-top:18px}
+.section>h2{font-size:14px;font-weight:700;color:var(--ink);margin:0 0 10px}
+.grid{display:grid;gap:10px}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:var(--shadow);text-align:left;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
+.card{background:var(--wid);border:0;border-radius:8px;padding:14px;box-shadow:0 1px 2px rgba(19,26,42,.07);text-align:left;transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
 button.card{width:100%;display:block}
-button.card:hover,.row:hover{transform:translateY(-2px)}
+button.card:hover{transform:translateY(-1px)}
 .k-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;font-weight:550}
 .info{position:relative;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--muted)}
 .tip{position:absolute;right:-6px;top:24px;width:210px;background:var(--ink);color:var(--bg);padding:9px 11px;border-radius:10px;font-size:12px;font-weight:450;line-height:1.35;opacity:0;pointer-events:none;transform:translateY(-4px);transition:all .15s;z-index:5;text-align:left}
@@ -304,10 +308,10 @@ button.card:hover,.row:hover{transform:translateY(-2px)}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:550}
 .pill i{width:8px;height:8px;border-radius:50%;display:inline-block}
 /* lists */
-.list{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
-.row{display:flex;align-items:center;gap:12px;padding:13px 16px;border:0;border-top:1px solid var(--line);background:transparent;width:100%;text-align:left;transition:background .15s}
+.list{background:var(--wid);border:0;border-radius:8px;box-shadow:0 1px 2px rgba(19,26,42,.07);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:transparent;width:100%;text-align:left;transition:background .15s}
 .row:first-child{border-top:0}
-button.row:hover{background:var(--seg)}
+button.row:hover{background:var(--line)}
 .row .grow{flex:1;min-width:0}
 .row .sub{font-size:13px;color:var(--muted)}
 .row .t{font-weight:600;overflow:hidden;text-overflow:ellipsis}
@@ -317,24 +321,24 @@ button.row:hover{background:var(--seg)}
 .stack{display:flex;gap:2px;height:12px;border-radius:99px;overflow:hidden;margin:6px 0 4px}
 .stack span{display:block;height:100%}
 .tbl-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
-th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:10px 16px}
-td{padding:12px 16px;border-top:1px solid var(--line);white-space:nowrap}
-tr.click{cursor:pointer;transition:background .15s} tr.click:hover{background:var(--seg)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:10px 14px}
+td{padding:10px 14px;border-top:1px solid var(--line);white-space:nowrap}
+tr.click{cursor:pointer;transition:background .15s} tr.click:hover{background:var(--line)}
 .filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 14px;font-size:13px;font-weight:550;color:var(--muted)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.empty{text-align:center;padding:64px 20px;color:var(--muted)}
-.empty h3{color:var(--ink);font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
-.slot{border:1px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;margin:14px 0}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty h3{color:var(--ink);font-size:14px;margin:0 0 4px}
+.slot{border:1px dashed var(--line);border-radius:8px;padding:26px 16px;text-align:center;color:var(--muted);font-size:13px;margin:14px 0}
 /* calendar */
 .cal-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 14px}
 .cal-title{font-size:22px;font-weight:700;letter-spacing:-.02em}
 .cal-ctl{display:flex;gap:6px;align-items:center}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600}
-.btn:hover{background:var(--seg)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:0 12px;min-height:38px;font-size:13px;font-weight:600}
+.btn:hover{background:var(--wid)}
 .btn.sq{width:34px;padding:6px 0;text-align:center;font-size:16px;line-height:1}
-.cal{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.cal{background:var(--wid);border:0;border-radius:8px;box-shadow:0 1px 2px rgba(19,26,42,.07);overflow:hidden}
 .dow{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--line)}
 .dow div{padding:9px 10px;font-size:12px;font-weight:600;color:var(--muted)}
 .week{position:relative;border-top:1px solid var(--line)}
@@ -367,7 +371,7 @@ tr.click{cursor:pointer;transition:background .15s} tr.click:hover{background:va
 .tk{padding:11px 0;border-top:1px solid var(--line)}
 .tk-top{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}
 .tk-top .pill{justify-self:end;white-space:nowrap;flex:0 0 auto;margin-top:2px}
-.search{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:6px 14px;font:inherit;font-size:13px;min-width:220px;max-width:100%}
+.search{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;min-height:38px;padding:0 14px;font:inherit;font-size:13px;min-width:220px;max-width:100%}
 .search.push{margin-left:auto}
 .search::placeholder{color:var(--muted)}
 .thsort{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;text-align:left}
@@ -382,7 +386,7 @@ tr.click{cursor:pointer;transition:background .15s} tr.click:hover{background:va
 .spark{display:block;width:100%;height:28px;margin-top:10px;overflow:visible}
 .achart{cursor:pointer}
 .agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.agrid .card{padding:22px 22px 18px}
+.agrid .card{padding:14px}
 .insights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 button.ins,div.ins{width:100%;display:flex;flex-direction:column;text-align:left}
 .ins .ilabel{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
@@ -413,19 +417,51 @@ button.ins,div.ins{width:100%;display:flex;flex-direction:column;text-align:left
 .ctip .r span{color:var(--muted)}
 .cbhead{margin:0 0 10px}
 .hide{display:none}
-.cbtable{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.cbtable{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
 .ctable{min-width:0;font-size:13px}
 .ctable th,.ctable td{padding:8px 12px}
 .ctable td:not(:first-child),.ctable th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 /* overlays */
 .scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .scrim.on{opacity:1;pointer-events:auto}
-.modal{position:fixed;left:50%;top:50%;width:min(560px,calc(100% - 32px));max-height:calc(100% - 48px);overflow-y:auto;background:var(--surface);border-radius:22px;padding:24px;z-index:21;box-shadow:0 24px 80px rgba(0,0,0,.28);opacity:0;pointer-events:none;transform:translate(-50%,-48%) scale(.96);transition:all .22s cubic-bezier(.2,.9,.3,1.2)}
+.modal{position:fixed;left:50%;top:50%;width:min(560px,calc(100% - 32px));max-height:calc(100% - 48px);overflow-y:auto;background:var(--surface);border-radius:8px;padding:24px;z-index:21;box-shadow:0 12px 34px rgba(10,20,40,.28);opacity:0;pointer-events:none;transform:translate(-50%,-48%) scale(.96);transition:all .22s cubic-bezier(.2,.9,.3,1.2)}
 .modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
-.drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--surface);z-index:21;padding:24px;overflow-y:auto;box-shadow:-16px 0 60px rgba(0,0,0,.2);transform:translateX(104%);transition:transform .28s cubic-bezier(.2,.8,.2,1);border-left:1px solid var(--line)}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--surface);z-index:21;padding:24px;overflow-y:auto;box-shadow:-12px 0 34px rgba(10,20,40,.28);transform:translateX(104%);transition:transform .28s cubic-bezier(.2,.8,.2,1);border-left:1px solid var(--line)}
 .drawer.on{transform:none}
 .x{position:absolute;right:16px;top:16px;width:30px;height:30px;border-radius:50%;border:0;background:var(--seg);color:var(--muted);font-size:16px;line-height:1}
-.ov h3{margin:0 0 4px;font-size:22px;letter-spacing:-.02em;padding-right:36px}
+/* overview */
+.ov-stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.ov-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;align-items:start}
+.ov-col{display:flex;flex-direction:column;gap:10px}
+.ov-card h3{font-size:14px;font-weight:700;margin:0 0 10px}
+.ov-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.ov-sent{flex:1 1 260px;font-weight:500}
+.ov-pct{color:var(--muted)} .ov-pct b{font-size:17px;color:var(--ink);font-family:var(--head,inherit)}
+.hb{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap;flex:none}
+.hb.on{background:#e0f4e9;color:#0f5c37} .hb.risk{background:#fff3da;color:#7a4b00} .hb.off{background:#fdeceb;color:#9b1c12} .hb.paused{background:#e8ebf2;color:#303a4f}
+:root[data-theme="dark"] .hb.on{background:rgba(50,215,75,.16);color:#7be08e}
+:root[data-theme="dark"] .hb.risk{background:rgba(255,179,64,.18);color:#ffcb7a}
+:root[data-theme="dark"] .hb.off{background:rgba(255,105,97,.18);color:#ff9b94}
+:root[data-theme="dark"] .hb.paused{background:#26324a;color:#a6b0c2}
+.ov-brow,.ov-rrow,.ov-prow,.ov-frow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:8px 0}
+.ov-rrow,.ov-prow,.ov-frow{border-top:1px solid var(--line)}
+h3+.ov-rrow,h3+.ov-prow,h3+.ov-frow{border-top:0}
+.ov-brow:hover,.ov-rrow:hover,.ov-prow:hover,.ov-frow:hover{background:var(--line)}
+.ov-lab{flex:1 1 104px;min-width:0}
+.ov-brow .ov-lab{flex:0 0 104px}
+.ov-track{flex:1;height:12px;display:block}
+.ov-track i{display:block;height:12px;border-radius:0 6px 6px 0;min-width:2px}
+.ov-brow b{width:28px;text-align:right}
+.ov-rrow b{font-size:15px}
+.ov-rrow .delta{width:130px;text-align:right;font-size:12px}
+.ov-mut,.ov-none{color:var(--muted)}
+.ov-none{padding:24px 0;text-align:center}
+.ov-prow .grow,.ov-frow .grow{flex:1;min-width:0}
+.ov-prow .t,.ov-frow .t{font-weight:600}
+.ov-prow .sub,.ov-frow .sub{color:var(--muted);margin-top:2px}
+.ov-date{width:50px;flex:none;color:var(--muted)}
+.ov-more{padding-top:8px;border-top:1px solid var(--line);color:var(--muted)}
+.ov h3{margin:0 0 4px;font-size:17px;padding-right:36px}
 .ov .eyebrow{font-size:13px;color:var(--muted)}
 .big{font-size:52px;font-weight:700;letter-spacing:-.035em;margin:10px 0 0;font-variant-numeric:tabular-nums}
 .kv{display:grid;grid-template-columns:1fr auto;gap:0;margin-top:10px}
@@ -487,10 +523,8 @@ button.ins,div.ins{width:100%;display:flex;flex-direction:column;text-align:left
 @media (max-width:760px){.appname{flex-wrap:wrap}.tzsel span{display:none}}
 
 
-.card,.modal,.drawer,.dp,.banner,.empty{border-radius:var(--rad)}
-.card{padding:16px}
-h1,h2,h3,.k-val{font-family:var(--head)}
-.main{padding:20px clamp(12px,3vw,28px) 40px}
+.modal,.drawer,.dp,.banner,.empty{border-radius:var(--rad)}
+h1,h2,h3,.ov-pct b,.ov-rrow b{font-family:var(--head)}
 .sw .cdot{width:8px;height:8px;border-radius:50%;margin:0 0 0 10px;flex:none;opacity:0;transition:opacity .2s var(--ease)}
 .sw[aria-selected="true"] .cdot{opacity:1}
 .sw{transition:background .2s var(--ease)}
@@ -597,7 +631,7 @@ const ymd=(dt)=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'
    because Philippine early morning is the previous US business day. The zone also sets what "today" is
    (overdue, due soon, calendar marker) and how the update time is shown. */
 const TZ_KEY='marketing-dashboard-timezone';
-const ZONES={ph:{label:'Philippine time',iana:'Asia/Manila',shift:0},et:{label:'Eastern time',iana:'America/New_York',shift:-1},ct:{label:'Central time',iana:'America/Chicago',shift:-1}};
+const ZONES={ph:{label:'Philippine Time',iana:'Asia/Manila',shift:0},et:{label:'Eastern Time',iana:'America/New_York',shift:-1},ct:{label:'Central Time',iana:'America/Chicago',shift:-1}};
 const shiftD=(s,n)=>(s&&n)?ymd(addDays(D(s),n)):s;
 const DELIV_DATE_KEYS=['date_started','date_submitted_for_review','date_verdict','date_done','scheduled_publish_date'];
 const TASK_DATE_KEYS=['due_date','do_date'];
@@ -727,7 +761,7 @@ const brandDelivs=()=>{const ids=new Set(brandProjects().map(p=>p.title));return
 const brandTasks=()=>DB?DB.tasks.filter(t=>t.client.includes(brandClient())):[];
 const delivDates=(x)=>[x.date_started,x.date_submitted_for_review,x.date_verdict,x.date_done].filter(Boolean).sort();
 const byDue=(a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999')||a.title.localeCompare(b.title);
-const sampleTag=()=>'<span class="tag">Sample data</span>';
+const sampleTag=()=>'<span class="tag">Sample Data</span>';
 const SAMPLE_TABS=['Leads'];
 function awaiting(extra){return `<div class="empty"><h3>Awaiting brief from Jason</h3><p>${esc(extra||'Rows will appear here once the Magis Courts brief arrives.')}</p></div>`;}
 function noRows(msg){return brand==='magis'?awaiting():`<div class="empty"><h3>Nothing to show</h3><p>${esc(msg)}</p></div>`;}
@@ -747,10 +781,10 @@ function render(){
     ensureShell();
   const tzEl=$('#tz'); if(tzEl&&tzEl.value!==tzKey) tzEl.value=tzKey;
   $('#banner').innerHTML=bannerHtml();
-  $('#badge').textContent=SAMPLE_TABS.includes(tab)&&!(brand==='magis')?'Sample data':(DB?'Last updated '+stamp():'');
+  $('#badge').textContent=SAMPLE_TABS.includes(tab)&&!(brand==='magis')?'Sample Data':(DB?'Last updated '+stamp():'');
   $('#badge').style.display=$('#badge').textContent?'':'none';
   $('#switch').querySelectorAll('.sw').forEach(b=>{const on=b.dataset.brand===brand;b.setAttribute('aria-selected',String(on));if(on)b.removeAttribute('title');else b.setAttribute('title',BRANDS[b.dataset.brand].name);});
-  const seg=`<div class="seg" role="tablist">${B.tabs.map(t=>`<button role="tab" data-tab="${t}" aria-selected="${t===tab}">${t}</button>`).join('')}</div>`;
+  const seg=`<div class="tabs" role="tablist">${B.tabs.map(t=>`<button role="tab" data-tab="${t}" aria-selected="${t===tab}">${t}</button>`).join('')}</div>`;
   $('#body').innerHTML=seg+`<div id="view" style="margin-top:8px"></div>`;
   $('#view').innerHTML=view();
   mountCharts($('#view'));
@@ -763,50 +797,94 @@ function view(){
   if(tab==='Projects') return projects();
   if(tab==='Deliverables') return deliverables();
 }
-function kpiSpecs(){
-  const T=brandTasks(), open=T.filter(isOpen);
-  const overdue=open.filter(t=>t.due_date&&t.due_date<TODAY_S).sort(byDue);
-  const soon=open.filter(t=>t.do_date&&t.do_date>=TODAY_S&&t.do_date<=PLUS7_S).sort((a,b)=>a.do_date.localeCompare(b.do_date)||a.title.localeCompare(b.title));
-  const rev=brandDelivs().filter(x=>x.stage==='Client review').sort((a,b)=>a.title.localeCompare(b.title));
-  const inProg=open.filter(t=>t.status==='In progress').length;
-  return [
-   {id:'open',label:'Open tasks',value:String(open.length),unit:'of '+T.length,delta:inProg+' in progress',dir:'flat',hint:'Tasks that are not Done or Dropped.',kind:'tasks',items:open.slice().sort(byDue)},
-   {id:'overdue',label:'Overdue tasks',value:String(overdue.length),delta:overdue.length?'Past their due date':'None overdue',dir:overdue.length?'down':'up',hint:'Open tasks with a due date before today.',kind:'tasks',items:overdue},
-   {id:'soon',label:'Starting in 7 days',value:String(soon.length),delta:soon.length?'Start date within a week':'Nothing starts this week',dir:'flat',hint:'Open tasks with a Start date from today through the next 7 days.',kind:'tasks',items:soon},
-   {id:'review',label:'In client review',value:String(rev.length),delta:rev.length?'Waiting on Jason':'Nothing waiting',dir:rev.length?'down':'up',hint:'Deliverables at the Client review stage.',kind:'delivs',items:rev}
-  ];
+/* ---------- Overview: flow, health and results (no task counts; tasks stay on Projects and Deliverables) ---------- */
+const HEALTH={on:{label:'On Track',icon:'✓',rank:0},risk:{label:'At Risk',icon:'!',rank:1},off:{label:'Off Track',icon:'✕',rank:2},paused:{label:'Paused',icon:'‖',rank:-1}};
+const OV_STAGES=['Idea','Client review','Scheduled','Published'];
+const stageName=(s)=>s==='Client review'?'Jason':s;
+const daysBetween=(a,b)=>Math.round((D(b)-D(a))/86400000);
+const nDays=(n)=>n+(n===1?' day':' days');
+const counted=(arr)=>arr.filter(x=>x.stage!=='Deferred');
+const isLive=(x)=>x.stage!=='Published'&&x.stage!=='Deferred';
+function healthBadge(lv){const h=HEALTH[lv];return `<span class="hb ${lv}"><span aria-hidden="true">${h.icon}</span>${h.label}</span>`;}
+/* Health reads flow only: Client Review waits and movement. Task due dates are not used. */
+function projectHealth(p){
+  if(p.status==='Paused') return {lv:'paused',why:''};
+  const ds=counted(p.delivs), live=ds.filter(isLive);
+  if(!live.length) return {lv:'on',why:''};
+  const facts=[];
+  const waits=live.filter(x=>x.stage==='Client review'&&x.date_submitted_for_review).map(x=>daysBetween(x.date_submitted_for_review,TODAY_S));
+  const w7=waits.filter(n=>n>7);
+  if(w7.length){const mx=Math.max(...w7);facts.push({lv:mx>14?'off':'risk',text:w7.length+' with Jason, the oldest waiting '+nDays(mx)+'.'});}
+  const moves=ds.flatMap(x=>[x.date_started,x.date_submitted_for_review,x.date_verdict,x.date_done]).filter(Boolean).sort();
+  const ahead=live.some(x=>x.stage==='Scheduled'&&x.scheduled_publish_date&&x.scheduled_publish_date>=TODAY_S&&x.scheduled_publish_date<=ymd(addDays(TODAY,14)));
+  if(moves.length&&!ahead){const n=daysBetween(moves[moves.length-1],TODAY_S);if(n>14)facts.push({lv:n>28?'off':'risk',text:'No movement in '+nDays(n)+'.'});}
+  if(!facts.length) return {lv:'on',why:''};
+  const lv=facts.some(f=>f.lv==='off')?'off':'risk';
+  return {lv,why:facts.map(f=>f.text).join(' ')};
 }
-function kpiCard(c){
-  return `<button class="card" data-card="${c.id}"><div class="k-top"><span>${esc(c.label)}</span><span class="info" aria-label="About this number">i<span class="tip">${esc(c.hint)}</span></span></div>
-  <div class="k-val" data-count="${esc(c.value)}">${esc(c.value)}${c.unit?` <small>${esc(c.unit)}</small>`:''}</div>
-  <div class="delta ${c.dir}">${esc(c.delta)}</div></button>`;
+function clientHealth(hs){
+  const act=hs.filter(h=>h.lv!=='paused');
+  if(!act.length) return hs.length?'paused':'on';
+  return act.some(h=>h.lv==='off')?'off':act.some(h=>h.lv==='risk')?'risk':'on';
 }
-function attentionItems(){
-  const T=brandTasks().filter(isOpen), items=[];
-  const overdue=T.filter(t=>t.due_date&&t.due_date<TODAY_S).sort(byDue);
-  const rev=brandDelivs().filter(x=>x.stage==='Client review');
-  if(overdue.length) items.push({t:overdue.length+(overdue.length===1?' overdue task':' overdue tasks'),s:'Past their due date',kind:'tasks',list:overdue});
-  if(rev.length) items.push({t:rev.length+(rev.length===1?' deliverable in client review':' deliverables in client review'),s:'Waiting on Jason',kind:'delivs',list:rev});
-  return items;
+function resultRows(){
+  if(brand!=='complydq') return null;
+  const specs=[['Reach','li','linkedin',['unique_impressions']],['Interactions','li','linkedin',['clicks','reactions','comments','reposts']],['Followers','li','linkedin',['new_followers']],['Outreach Replies','out','outreach',['dm_replies']]];
+  return specs.map(([label,src,key,ks])=>{
+    const g=anGrid(key,'All'), full=g.W.filter(w=>w.full);
+    if(!g.has||!full.length) return {label,src,none:true};
+    const f=(w)=>ks.reduce((t,k)=>t+(w.v[k]||0),0), cur=f(full[full.length-1]);
+    const prev=full.length>1?f(full[full.length-2]):null;
+    return {label,src,value:cur,...(prev==null?{delta:'No prior week yet',dir:'flat'}:dtxt(cur-prev))};
+  });
 }
+function stageItems(stage){
+  const L=brandDelivs().filter(x=>x.stage===stage);
+  if(stage==='Client review') L.sort((a,b)=>(a.date_submitted_for_review||'9999').localeCompare(b.date_submitted_for_review||'9999')||a.title.localeCompare(b.title));
+  else L.sort((a,b)=>a.title.localeCompare(b.title));
+  return L;
+}
+const ovCard=(title,inner)=>`<div class="card ov-card"><h3>${title}</h3>${inner}</div>`;
+const ovEmpty=(msg)=>`<div class="ov-none">${esc(msg)}</div>`;
+const awaitingBrief=()=>`<div class="ov-none">Awaiting Brief From Jason</div>`;
 function overview(){
-  const specs=kpiSpecs(), att=attentionItems(), T=brandTasks().filter(isOpen);
-  const week=T.filter(t=>t.due_date&&t.due_date>=TODAY_S&&t.due_date<=PLUS7_S).sort(byDue);
-  const heading=(t,tag)=>`<h2 style="font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px">${t}${tag?sampleTag():''}</h2>`;
-  const weekHtml=`<div>${heading('Due in the next 7 days')}<div class="list">${week.length?week.slice(0,8).map((t,i)=>`<button class="row" data-task="${t.id}"><span class="grow"><div class="t">${esc(t.title)}</div><div class="sub">${esc(DOW[D(t.due_date).getDay()]+', '+fmt(t.due_date))}</div></span><span class="chev">›</span></button>`).join(''):'<div class="row"><span class="grow"><div class="t">Nothing due in the next 7 days</div></span></div>'}</div></div>`;
-  let pipe='';
-  if(brand==='complydq'){
-    const total=LEADS.length, order=Object.keys(STATUS_COLOR), seg=order.map(s=>({s,n:count(l=>l.status===s)}));
-    pipe=`<div>${heading('Pipeline snapshot',true)}
-      <button class="card" data-pipeline="1"><div style="font-weight:650;font-size:15px">${total} active leads</div>
-      <div class="stack">${seg.map(x=>`<span style="flex:${x.n};background:${STATUS_COLOR[x.s]}"></span>`).join('')}</div>
-      ${seg.map(x=>`<div class="row" style="padding:8px 0;border-top:0"><span class="pill"><i style="background:${STATUS_COLOR[x.s]}"></i>${x.s}</span><span class="grow"></span><b style="font-variant-numeric:tabular-nums">${x.n}</b></div>`).join('')}</button></div>`;
+  const PR=brandProjects(), DV=counted(brandDelivs());
+  const magis=brand==='magis';
+  if(magis&&!brandTasks().length&&!DV.length&&!PR.length) return `<div class="section">${awaiting()}</div>`;
+  const hs=PR.map(p=>({p,...projectHealth(p)}));
+  const lv=clientHealth(hs);
+  const fin=DV.filter(x=>x.stage==='Published').length, pct=DV.length?Math.round(fin/DV.length*100):0;
+  const weekFrom=ymd(addDays(TODAY,-6));
+  const sentN=DV.filter(x=>x.date_submitted_for_review&&x.date_submitted_for_review>=weekFrom&&x.date_submitted_for_review<=TODAY_S).length;
+  const rev=stageItems('Client review');
+  const oldest=rev.filter(x=>x.date_submitted_for_review).map(x=>daysBetween(x.date_submitted_for_review,TODAY_S)).sort((a,b)=>b-a)[0];
+  const parts=[];
+  if(!DV.length) parts.push('No deliverables yet.');
+  else{
+    if(sentN) parts.push(sentN+' sent for review this week.');
+    if(rev.length) parts.push(rev.length+(rev.length===1?' is':' are')+' waiting on Jason'+(oldest!=null?', the oldest for '+nDays(oldest):'')+'.');
+    if(!parts.length) parts.push(magis?'Nothing has been sent for review yet.':'Nothing is waiting.');
   }
-  const noneAtAll=!T.length&&!brandDelivs().length&&!brandProjects().length;
-  if(brand==='magis'&&noneAtAll) return `<div class="section">${awaiting()}</div>`;
-  return `<div class="section"><h2>Key numbers</h2><div class="grid kpis">${specs.map(kpiCard).join('')}</div></div>
-  <div class="section"><h2>Needs attention</h2><div class="list">${att.length?att.map((a,i)=>`<button class="row" data-att="${i}"><span class="dot" style="background:var(--warn)"></span><span class="grow"><div class="t">${esc(a.t)}</div><div class="sub">${esc(a.s)}</div></span><span class="chev">›</span></button>`).join(''):'<div class="row"><span class="grow"><div class="t">Nothing needs attention</div><div class="sub">No overdue or waiting items.</div></span></div>'}</div></div>
-  <div class="section grid two">${pipe}${weekHtml}</div>`;
+  const status=ovCard('Status',`<div class="ov-status">${healthBadge(lv)}<span class="ov-sent">${esc(parts.join(' '))}</span><span class="ov-pct"><b>${pct}%</b> Published</span></div>`);
+  const cnt=OV_STAGES.map(s=>({s,n:DV.filter(x=>x.stage===s).length}));
+  const def=brandDelivs().filter(x=>x.stage==='Deferred').length;
+  if(def) cnt.push({s:'Deferred',n:def});
+  const mx=Math.max(1,...cnt.map(c=>c.n));
+  const stages=ovCard('Deliverables By Stage',DV.length||def?cnt.map(c=>`<button class="ov-brow" data-stage="${esc(c.s)}" aria-label="${esc(stageName(c.s))}: ${c.n}. Open the list"><span class="ov-lab">${esc(stageName(c.s))}</span><span class="ov-track"><i style="width:${c.n/mx*100}%;background:${DSTATUS[c.s]||'var(--sgray)'}"></i></span><b>${c.n}</b></button>`).join(''):ovEmpty('No deliverables yet.'));
+  const rr=resultRows();
+  const results=ovCard('Results',rr?rr.map(r=>`<button class="ov-rrow" data-aview="${r.src}"><span class="ov-lab">${esc(r.label)}</span>${r.none?'<span class="ov-mut">Awaiting Data</span>':`<b>${r.value}</b><span class="delta ${r.dir}">${esc(r.delta)}</span>`}</button>`).join(''):awaitingBrief());
+  const order={off:0,risk:1,on:2,paused:3};
+  const proj=ovCard('Projects',hs.length?hs.slice().sort((a,b)=>order[a.lv]-order[b.lv]||a.p.title.localeCompare(b.p.title)).map(h=>`<button class="ov-prow" data-proj="${h.p.id}"><span class="grow"><div class="t">${esc(h.p.title)}</div>${h.why&&(h.lv==='off'||h.lv==='risk')?`<div class="sub">${esc(h.why)}</div>`:''}</span>${healthBadge(h.lv)}</button>`).join(''):ovEmpty('No projects for this client yet.'));
+  const wk=[];
+  const EV=[['date_done','Done',3],['date_verdict','Verdict',2],['date_submitted_for_review','Submitted For Review',1],['date_started','Started',0]];
+  const from=ymd(addDays(TODAY,-14));
+  counted(brandDelivs()).forEach(x=>EV.forEach(([k,l,o])=>{const dd=x[k];if(dd&&dd>=from&&dd<=TODAY_S)wk.push({x,d:dd,l,o});}));
+  wk.sort((a,b)=>b.d.localeCompare(a.d)||b.o-a.o||a.x.title.localeCompare(b.x.title));
+  const feed=ovCard('This Week',wk.length?wk.slice(0,8).map(ev=>`<button class="ov-frow" data-deliv="${ev.x.id}"><span class="ov-date">${esc(fmt(ev.d))}</span><span class="grow"><div class="t">${esc(ev.x.title)}</div><div class="sub">${esc(ev.l)}, ${esc(ev.x.project||'No project')}</div></span></button>`).join('')+(wk.length>8?`<div class="ov-more">And ${wk.length-8} more.</div>`:''):ovEmpty('Nothing moved in the last 14 days.'));
+  const until=ymd(addDays(TODAY,14));
+  const up=counted(brandDelivs()).filter(x=>x.stage!=='Published'&&x.scheduled_publish_date&&x.scheduled_publish_date>=TODAY_S&&x.scheduled_publish_date<=until).sort((a,b)=>a.scheduled_publish_date.localeCompare(b.scheduled_publish_date)||a.title.localeCompare(b.title));
+  const coming=up.length?ovCard('Coming Up',up.map(x=>`<button class="ov-frow" data-deliv="${x.id}"><span class="ov-date">${esc(fmt(x.scheduled_publish_date))}</span><span class="grow"><div class="t">${esc(x.title)}</div><div class="sub">${esc(x.project||'No project')}</div></span></button>`).join('')):'';
+  return `<div class="ov-stack">${status}<div class="ov-two">${stages}${results}</div><div class="ov-two">${proj}<div class="ov-col">${feed}${coming}</div></div></div>`;
 }
 function projectProgress(p){const t=p.tasks.filter(x=>x.status!=='Dropped');const done=t.filter(x=>x.status==='Done').length;return {done,total:t.length,pct:t.length?Math.round(done/t.length*100):0};}
 function projects(){
@@ -817,9 +895,9 @@ function projects(){
   return `<div class="section" style="margin-top:6px">${toggle}<div class="list">${PR.map(p=>{const g=projectProgress(p);const open=p.tasks.filter(isOpen).length;return `<button class="row" data-proj="${p.id}"><span class="grow"><div class="t">${esc(p.title)}</div><div class="sub">${p.delivs.length} ${p.delivs.length===1?'deliverable':'deliverables'}, ${open} open ${open===1?'task':'tasks'}, ${esc(p.status||'No status')}</div><div class="bar"><span style="width:${g.pct}%"></span></div></span><b style="font-variant-numeric:tabular-nums;min-width:44px;text-align:right">${g.pct}%</b><span class="chev">›</span></button>`;}).join('')}</div></div>`;
 }
 const inDueRange=(x)=>{if(!dueFrom&&!dueTo) return true; if(!x.due) return false; return (!dueFrom||x.due>=dueFrom)&&(!dueTo||x.due<=dueTo);};
-const dueLabel=()=>{if(!dueFrom&&!dueTo) return 'Any date'; if(dueFrom&&dueTo) return dueFrom===dueTo?fmt(dueFrom):fmt(dueFrom)+' to '+fmt(dueTo); return dueFrom?'From '+fmt(dueFrom):'Until '+fmt(dueTo);};
+const dueLabel=()=>{if(!dueFrom&&!dueTo) return 'Any Date'; if(dueFrom&&dueTo) return dueFrom===dueTo?fmt(dueFrom):fmt(dueFrom)+' to '+fmt(dueTo); return dueFrom?'From '+fmt(dueFrom):'Until '+fmt(dueTo);};
 function dpHtml(){
-  const btn=`<button type="button" class="chip" data-dp="toggle" aria-haspopup="dialog" aria-expanded="${dpOpen}" aria-pressed="${!!(dueFrom||dueTo)}">Due date: ${esc(dueLabel())} ▾</button>`;
+  const btn=`<button type="button" class="chip" data-dp="toggle" aria-haspopup="dialog" aria-expanded="${dpOpen}" aria-pressed="${!!(dueFrom||dueTo)}">Due Date: ${esc(dueLabel())} ▾</button>`;
   if(!dpOpen) return `<div class="dp">${btn}</div>`;
   const first=new Date(dpY,dpM,1), last=new Date(dpY,dpM+1,0);
   const a=dpPick||dueFrom, z=dpPick?null:dueTo;
@@ -831,7 +909,7 @@ function dpHtml(){
     }
     ws=addDays(ws,7);
   }
-  const pre=[['7','Next 7 days'],['month','This month'],['past','Past due'],['clear','Clear']].map(([k,t])=>`<button type="button" class="chip" data-ppreset="${k}">${t}</button>`).join('');
+  const pre=[['7','Next 7 Days'],['month','This Month'],['past','Past Due'],['clear','Clear']].map(([k,t])=>`<button type="button" class="chip" data-ppreset="${k}">${t}</button>`).join('');
   return `<div class="dp">${btn}<div class="dppop" role="dialog" aria-label="Choose a due date range"><div class="dphead"><button type="button" class="btn sq" data-pnav="prev" aria-label="Previous month">‹</button><b>${MONTHS[dpM]} ${dpY}</b><button type="button" class="btn sq" data-pnav="next" aria-label="Next month">›</button></div><div class="dpdow">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="dpgrid">${cells}</div><div class="dphint">${dpPick?'Pick the last day, or the same day again.':'Pick the first day of the range.'}</div><div class="dppre">${pre}</div></div></div>`;
 }
 const PIPE=['Idea','Drafting','Internal review','Client review','Scheduled','Published','Sent','Deferred'];
@@ -869,14 +947,14 @@ function deliverables(){
   const rows=base.filter(x=>delivFilter==='All'||x.stage===delivFilter).sort(delivSort.key?cmpDeliv:(a,b)=>STAGES.indexOf(a.stage)-STAGES.indexOf(b.stage)||(a.due||'9999').localeCompare(b.due||'9999')||a.title.localeCompare(b.title));
   const when=(s)=>s?esc(fmt(s)):'<span style="color:var(--muted)">Not yet</span>';
   const verdict=(x)=>x.client_verdict?esc(x.client_verdict):x.date_verdict?esc(fmt(x.date_verdict)):(['Scheduled','Published','Sent'].includes(x.stage)?'<span style="color:var(--muted)">Not recorded</span>':'<span style="color:var(--muted)">Not yet</span>');
-  const chips=['All',...STAGES.filter(s=>all.some(x=>x.stage===s))].map(s=>`<button class="chip" data-dfilter="${esc(s)}" aria-pressed="${s===delivFilter}">${esc(s)} ${s==='All'?base.length:base.filter(x=>x.stage===s).length}</button>`).join('');
+  const chips=['All',...STAGES.filter(s=>all.some(x=>x.stage===s))].map(s=>`<button class="chip" data-dfilter="${esc(s)}" aria-pressed="${s===delivFilter}">${esc(lbl(s))} ${s==='All'?base.length:base.filter(x=>x.stage===s).length}</button>`).join('');
   const active=delivProject!=='All'||dueFrom||dueTo||delivFilter!=='All'||delivSearch!=='';
-  const select=`<select id="dproject" class="sel" aria-label="Filter by project"><option value="All">All projects</option>${projs.map(p=>`<option value="${esc(p.title)}"${p.title===delivProject?' selected':''}>${esc(p.title)}</option>`).join('')}</select>`;
-  const body=rows.length?rows.map(x=>`<tr class="click" data-deliv="${x.id}" tabindex="0"><td><b>${esc(x.title)}</b></td><td>${esc(x.project||'No project')}</td><td>${when(x.due)}</td><td>${when(x.date_started)}</td><td>${when(x.date_submitted_for_review)}</td><td>${verdict(x)}</td><td>${when(x.date_done)}</td><td><span class="pill"><i style="background:${DSTATUS[x.stage]||'#8e8e93'}"></i>${esc(x.stage||'No stage')}</span></td></tr>`).join(''):`<tr><td colspan="8" style="white-space:normal;padding:28px 16px;text-align:center;color:var(--muted)">No deliverables match these filters.</td></tr>`;
-  return `<div class="section"><div class="filters" style="align-items:center">${select}${dpHtml()}${active?'<button class="chip" data-dclear="1">Clear filters</button>':''}<span class="foot" style="margin:0 0 0 auto">Showing ${rows.length} of ${all.length} deliverables. Due date is the latest due date among a deliverable's linked tasks, or its scheduled publish date when no task has one.</span></div><div class="filters" style="align-items:center">${chips}<input id="dsearch" type="search" class="search push" placeholder="Search deliverables" aria-label="Search deliverables" value="${esc(delivSearch)}" autocomplete="off"></div><div class="list tbl-wrap"><table style="min-width:860px"><thead><tr>${sortTh('title','Deliverable')}${sortTh('project','Project')}${sortTh('due','Due date')}${sortTh('date_started','Started')}${sortTh('date_submitted_for_review','Sent for review')}<th>Verdict</th>${sortTh('date_done','Done')}${sortTh('stage','Stage')}</tr></thead><tbody>${body}</tbody></table></div></div>`;
+  const select=`<select id="dproject" class="sel" aria-label="Filter by project"><option value="All">All Projects</option>${projs.map(p=>`<option value="${esc(p.title)}"${p.title===delivProject?' selected':''}>${esc(p.title)}</option>`).join('')}</select>`;
+  const body=rows.length?rows.map(x=>`<tr class="click" data-deliv="${x.id}" tabindex="0"><td><b>${esc(x.title)}</b></td><td>${esc(x.project||'No project')}</td><td>${when(x.due)}</td><td>${when(x.date_started)}</td><td>${when(x.date_submitted_for_review)}</td><td>${verdict(x)}</td><td>${when(x.date_done)}</td><td><span class="pill"><i style="background:${DSTATUS[x.stage]||'#8e8e93'}"></i>${esc(lbl(x.stage||'No stage'))}</span></td></tr>`).join(''):`<tr><td colspan="8" style="white-space:normal;padding:28px 16px;text-align:center;color:var(--muted)">No deliverables match these filters.</td></tr>`;
+  return `<div class="section"><div class="filters" style="align-items:center">${select}${dpHtml()}${active?'<button class="chip" data-dclear="1">Clear Filters</button>':''}<span class="foot" style="margin:0 0 0 auto">Showing ${rows.length} of ${all.length} deliverables. Due date is the latest due date among a deliverable's linked tasks, or its scheduled publish date when no task has one.</span></div><div class="filters" style="align-items:center">${chips}<input id="dsearch" type="search" class="search push" placeholder="Search deliverables" aria-label="Search deliverables" value="${esc(delivSearch)}" autocomplete="off"></div><div class="list tbl-wrap"><table style="min-width:860px"><thead><tr>${sortTh('title','Deliverable')}${sortTh('project','Project')}${sortTh('due','Due Date')}${sortTh('date_started','Started')}${sortTh('date_submitted_for_review','Sent For Review')}<th>Verdict</th>${sortTh('date_done','Done')}${sortTh('stage','Stage')}</tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 /* ---------- Analytics tab: sources, filters, live insights ---------- */
-const AN_SRC=[['li','LinkedIn Company Page','linkedin'],['cath',"David's Profile",'catherine'],['out','LinkedIn Outreach','outreach'],['email','Email Outreach','email'],['blog','Blog','blog']];
+const AN_SRC=[['li','LinkedIn Company Page','linkedin'],['cath',"Catherine's Profile",'catherine'],['out','LinkedIn Outreach','outreach'],['email','Email Outreach','email'],['blog','Blog','blog']];
 const AN_RANGE=[['4w','Last 4 Weeks',4],['12w','Last 12 Weeks',12],['all','All',0]];
 const AN_CAMP=[['All','All Campaigns'],['WL','White Label'],['DTC','Direct to Consumer']];
 const AN_KEYS={
@@ -888,7 +966,7 @@ const AN_KEYS={
 AN_KEYS.catherine=AN_KEYS.linkedin;
 const AN_CARRY=['cumulative_new_followers'];
 const AN_AWAIT={
- catherine:"David's profile analytics start when the profile goes live. Rows appear here after the first weekly export.",
+ catherine:"Catherine's profile analytics start when her profile goes live, about Nov 16. Rows appear here after the first weekly export.",
  outreach:'Connection requests, acceptances, comments, DMs, replies and meetings appear here after the first weekly roll-up from the Touchpoint Log.',
  email:'Sends, opens, clicks and replies appear here after the first weekly roll-up.',
  blog:'Sessions, calls to action and trial signups appear here after the first weekly roll-up.',
@@ -933,7 +1011,7 @@ function anWin(W){
 function anView(){const g=anGrid(anDef()[2],anCamp),n=anN();return n?g.W.slice(-n):g.W;}
 const anEvery=(n)=>n<=6?1:n<=14?2:4;
 const anCats=(V)=>V.map(w=>({label:fmtD(w.start),tip:'Week of '+fmtD(w.start)+(w.full?'':' (partial week)'),date:w.start}));
-const AN_OK={t:'On track',c:'var(--good)'},AN_WATCH={t:'Watch',c:'var(--warn)'},AN_ACT={t:'Needs action',c:'var(--crit)'},AN_BASE={t:'Building baseline',c:'var(--muted)'},AN_NONE={t:'No comparison',c:'var(--muted)'};
+const AN_OK={t:'On Track',c:'var(--good)'},AN_WATCH={t:'Watch',c:'var(--warn)'},AN_ACT={t:'Needs Action',c:'var(--crit)'},AN_BASE={t:'Building Baseline',c:'var(--muted)'},AN_NONE={t:'No Comparison',c:'var(--muted)'};
 function cmpSt(w,cur,prior){
   if(w.all) return AN_NONE;
   if(prior==null) return AN_BASE;
@@ -982,7 +1060,7 @@ function anCards(key,W){
     mc(w,'Reach',['unique impression','unique impressions'],['unique_impressions'],NEXT.reach,'li_reach'),
     mc(w,'Interactions',['interaction','interactions'],['clicks','reactions','comments','reposts'],NEXT.inter,'li_engage','Clicks, reactions, comments and reposts.'),
     mc(w,'Followers',['net new follower','net new followers'],['new_followers'],NEXT.fol,'li_followers'),
-    mc(w,key==='catherine'?'Profile visitors':'Page visitors',['unique visitor','unique visitors'],['unique_visitors'],NEXT.vis,'li_visitors')];
+    mc(w,key==='catherine'?'Profile Visitors':'Page Visitors',['unique visitor','unique visitors'],['unique_visitors'],NEXT.vis,'li_visitors')];
   if(key==='outreach'){
     const sent=cu('connection_requests_sent'),acc=cu('connections_accepted'),ps=pr('connection_requests_sent'),pa=pr('connections_accepted');
     const rate=sent?acc/sent:0,prate=ps?pa/ps:null;
@@ -994,10 +1072,10 @@ function anCards(key,W){
     if(!w.all&&mt>0&&mSt===AN_ACT) mSt=AN_WATCH;
     if(!w.all&&mt===0&&mSt!==AN_BASE) mSt=rep>0?AN_WATCH:AN_ACT;
     return [
-     {label:'Connection acceptance',head:acc+' of '+sent+' accepted',detail:anDetail(w,w.prior?(pa+' of '+ps+' accepted'):null,''),action:nextFor(w,aSt,NEXT.accept),st:aSt,id:'ou_sent'},
-     {label:'Comments and DMs',head:com+(com===1?' comment, ':' comments, ')+dms+(dms===1?' DM':' DMs'),detail:anDetail(w,tp,'Counts comments and DMs together.'),action:nextFor(w,cmpSt(w,tc,tp),NEXT.touch),st:cmpSt(w,tc,tp),id:'ou_touch'},
-     {label:'DM replies',head:rep+(rep===1?' reply to ':' replies to ')+dms+(dms===1?' DM':' DMs'),detail:anDetail(w,pr('dm_replies'),''),action:nextFor(w,rSt,NEXT.reply),st:rSt,id:'ou_reply'},
-     {label:'Meetings booked',head:mt+(mt===1?' meeting booked':' meetings booked'),detail:anDetail(w,pr('meetings_booked'),''),action:nextFor(w,mSt,NEXT.meet),st:mSt,id:'ou_reply'}];
+     {label:'Connection Acceptance',head:acc+' of '+sent+' accepted',detail:anDetail(w,w.prior?(pa+' of '+ps+' accepted'):null,''),action:nextFor(w,aSt,NEXT.accept),st:aSt,id:'ou_sent'},
+     {label:'Comments And DMs',head:com+(com===1?' comment, ':' comments, ')+dms+(dms===1?' DM':' DMs'),detail:anDetail(w,tp,'Counts comments and DMs together.'),action:nextFor(w,cmpSt(w,tc,tp),NEXT.touch),st:cmpSt(w,tc,tp),id:'ou_touch'},
+     {label:'DM Replies',head:rep+(rep===1?' reply to ':' replies to ')+dms+(dms===1?' DM':' DMs'),detail:anDetail(w,pr('dm_replies'),''),action:nextFor(w,rSt,NEXT.reply),st:rSt,id:'ou_reply'},
+     {label:'Meetings Booked',head:mt+(mt===1?' meeting booked':' meetings booked'),detail:anDetail(w,pr('meetings_booked'),''),action:nextFor(w,mSt,NEXT.meet),st:mSt,id:'ou_reply'}];
   }
   if(key==='email'){
     const sent=cu('sent'),dl=cu('delivered'),bo=cu('bounces'),un=cu('unsubscribes'),pos=cu('positive_replies');
@@ -1012,11 +1090,11 @@ function anCards(key,W){
   const dl=cu('lead_magnet_downloads');
   return [
     mc(w,'Sessions',['session','sessions'],['sessions'],NEXT.sess,null),
-    mc(w,'Engaged sessions',['engaged session','engaged sessions'],['engaged_sessions'],NEXT.eng,null),
-    mc(w,'CTA clicks',['CTA click','CTA clicks'],['cta_clicks'],NEXT.cta,null,dl+(dl===1?' lead magnet download.':' lead magnet downloads.')),
-    mc(w,'Trial signups',['trial signup','trial signups'],['trial_signups'],NEXT.trial,null)];
+    mc(w,'Engaged Sessions',['engaged session','engaged sessions'],['engaged_sessions'],NEXT.eng,null),
+    mc(w,'CTA Clicks',['CTA click','CTA Clicks'],['cta_clicks'],NEXT.cta,null,dl+(dl===1?' lead magnet download.':' lead magnet downloads.')),
+    mc(w,'Trial Signups',['trial signup','trial signups'],['trial_signups'],NEXT.trial,null)];
 }
-function awaitingData(extra){return `<div class="empty"><h3>Awaiting data</h3><p>${esc(extra)}</p></div>`;}
+function awaitingData(extra){return `<div class="empty"><h3>Awaiting Data</h3><p>${esc(extra)}</p></div>`;}
 function anFilterBar(){
   const chip=(k,v,label,on)=>`<button class="chip" data-an="${k}:${v}" aria-pressed="${on}">${esc(label)}</button>`;
   const lab=(t)=>`<span class="foot" style="margin:0 2px 0 0">${t}</span>`;
@@ -1029,23 +1107,23 @@ function chartGrid(items){
 }
 function anProfile(key,g){
   const b=AN[key],th=g.through;
-  const items=[['li_reach','Weekly reach','Unique impressions per week'],['li_engage','Interactions','Clicks, reactions, comments, reposts'],['li_followers','Followers','Net new, cumulative since '+fmtD(g.W[0].start)],['li_visitors',key==='catherine'?'Profile visitors':'Page visitors','Unique visitors per week']];
-  let out=`<div class="section"><h2>Charts<span class="tag">Live data, through ${fmtD(th)} (UTC)</span></h2>${chartGrid(items)}</div>`;
+  const items=[['li_reach','Weekly Reach','Unique impressions per week'],['li_engage','Interactions','Clicks, reactions, comments, reposts'],['li_followers','Followers','Net new, cumulative since '+fmtD(g.W[0].start)],['li_visitors',key==='catherine'?'Profile Visitors':'Page Visitors','Unique visitors per week']];
+  let out=`<div class="section"><h2>Charts<span class="tag">Live Data, through ${fmtD(th)} (UTC)</span></h2>${chartGrid(items)}</div>`;
   if(b.top_posts.length){
     const top=b.top_posts.map(r=>`<tr><td>${esc(fmtD(D(r.created_date)))}</td><td style="white-space:normal;min-width:260px;max-width:480px"><a href="${esc(r.post_link)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">${esc(r.title)}</a></td><td style="text-align:right">${r.impressions}</td><td style="text-align:right">${r.clicks}</td><td style="text-align:right">${r.reactions_comments_reposts}</td></tr>`).join('');
-    out+=`<div class="section"><h2>Top posts by impressions<span class="tag">All dates</span></h2><div class="list tbl-wrap"><table style="min-width:640px"><thead><tr><th>Date</th><th>Post</th><th style="text-align:right">Impressions</th><th style="text-align:right">Clicks</th><th style="text-align:right">Reactions, comments, reposts</th></tr></thead><tbody>${top}</tbody></table></div></div>`;
+    out+=`<div class="section"><h2>Top Posts By Impressions<span class="tag">All Dates</span></h2><div class="list tbl-wrap"><table style="min-width:640px"><thead><tr><th>Date</th><th>Post</th><th style="text-align:right">Impressions</th><th style="text-align:right">Clicks</th><th style="text-align:right">Reactions, comments, reposts</th></tr></thead><tbody>${top}</tbody></table></div></div>`;
   }
   if(b.audience.length){
     const dims=['Job function','Seniority','Industry','Company size','Location'],srcs=['Followers','Visitors'],aud=[];
     srcs.forEach(src=>dims.forEach(dm=>{const rows=b.audience.filter(a=>a.source===src&&a.dimension===dm).sort((a,c)=>c.value-a.value).slice(0,3);if(rows.length)aud.push(`<tr><td>${src}</td><td>${dm}</td><td style="white-space:normal">${rows.map(r=>esc(r.label)+' '+r.value).join(', ')}</td></tr>`);}));
     const a0=b.audience[0],win=`${fmtD(D(a0.window_start))}, ${D(a0.window_start).getFullYear()} to ${fmtD(D(a0.window_end))}, ${D(a0.window_end).getFullYear()}`;
-    out+=`<div class="section"><h2>Who follows and visits<span class="tag">All dates</span></h2><div class="list tbl-wrap"><table style="min-width:640px"><thead><tr><th>Audience</th><th>Dimension</th><th>Top groups (people)</th></tr></thead><tbody>${aud.join('')}</tbody></table></div>
+    out+=`<div class="section"><h2>Who Follows And Visits<span class="tag">All Dates</span></h2><div class="list tbl-wrap"><table style="min-width:640px"><thead><tr><th>Audience</th><th>Dimension</th><th>Top groups (people)</th></tr></thead><tbody>${aud.join('')}</tbody></table></div>
     <p class="foot">LinkedIn reports numbers in UTC and up to 2 days late. Counts are small, so read 4 week totals, not single posts or weeks. Unique impressions count people reached. Audience tables cover ${esc(win)}.</p></div>`;
   }
   return out;
 }
 function anOutreach(){
-  return `<div class="section"><h2>Charts<span class="tag">Live data</span></h2>${chartGrid([['ou_sent','Requests and acceptances','Connection requests sent and accepted per week'],['ou_touch','Comments and DMs','Comments made and DMs sent per week'],['ou_reply','Replies and meetings','DM replies and meetings booked per week'],['ou_rate','Acceptance rate','Accepted over sent, rolling 4 weeks']])}</div>`;
+  return `<div class="section"><h2>Charts<span class="tag">Live Data</span></h2>${chartGrid([['ou_sent','Requests And Acceptances','Connection requests sent and accepted per week'],['ou_touch','Comments And DMs','Comments made and DMs sent per week'],['ou_reply','Replies And Meetings','DM replies and meetings booked per week'],['ou_rate','Acceptance Rate','Accepted over sent, rolling 4 weeks']])}</div>`;
 }
 function analytics(){
   if(!DB) return noData();
@@ -1055,7 +1133,7 @@ function analytics(){
     return bar+`<div class="section">${awaitingData(other?'No rows for this campaign yet. Pick All Campaigns to see every row.':AN_AWAIT[key])}</div>`;
   }
   const ins=anCards(key,g.W).map(i=>insightCard(i,i.id?'data-achart="'+i.id+'"':'')).join('');
-  const insights=`<div class="section"><h2>Insights at a glance<span class="tag">Live data</span></h2><div class="insights">${ins}</div>
+  const insights=`<div class="section"><h2>Insights At A Glance<span class="tag">Live Data</span></h2><div class="insights">${ins}</div>
   <p class="foot">Counts for the selected range against the prior period of the same length. On track: same or higher. Watch: down by up to a quarter. Needs action: down by more than a quarter. Only full weeks count, and weeks start on Monday.</p></div>`;
   let body='';
   if(key==='linkedin'||key==='catherine') body=anProfile(key,g);
@@ -1071,25 +1149,25 @@ const LQ={
 };
 function insightCard(i,attr){
   const tag=attr?'button':'div';
-  return `<${tag} class="card ins" ${attr||''}><div class="ilabel">${esc(i.label)}</div><div class="ihead">${esc(i.head)}</div><p class="idetail">${esc(i.detail)}</p><p class="iact"><b>Next step:</b> ${esc(i.action)}</p><span class="ist"><i style="background:${i.st.c}"></i>${i.st.t}</span></${tag}>`;
+  return `<${tag} class="card ins" ${attr||''}><div class="ilabel">${esc(i.label)}</div><div class="ihead">${esc(i.head)}</div><p class="idetail">${esc(i.detail)}</p><p class="iact"><b>Next Step:</b> ${esc(i.action)}</p><span class="ist"><i style="background:${i.st.c}"></i>${i.st.t}</span></${tag}>`;
 }
 function leadInsights(){
   const rep=LEADS.filter(LQ.replied.fn).sort((a,b)=>ageDays(a.last)-ageDays(b.last));
   const mtg=LEADS.filter(LQ.meeting.fn),stl=LEADS.filter(LQ.stalled.fn);
   const rate=(c)=>{const all=LEADS.filter(l=>l.camp===c);return pct(all.filter(l=>l.status==='Replied in conversation'||l.status==='Meeting booked').length,all.length);};
   const wl=rate('WL'),dtc=rate('DTC');
-  const ok={t:'On track',c:'var(--good)'},watch={t:'Watch',c:'var(--warn)'},act={t:'Needs action',c:'var(--crit)'};
+  const ok={t:'On Track',c:'var(--good)'},watch={t:'Watch',c:'var(--warn)'},act={t:'Needs Action',c:'var(--crit)'};
   return [
-   {attr:'data-lq="replied"',label:'Replies to answer',st:rep.length&&ageDays(rep[rep.length-1].last)>=2?act:rep.length?watch:ok,head:rep.length+(rep.length===1?' lead replied':' leads replied'),
+   {attr:'data-lq="replied"',label:'Replies To Answer',st:rep.length&&ageDays(rep[rep.length-1].last)>=2?act:rep.length?watch:ok,head:rep.length+(rep.length===1?' lead replied':' leads replied'),
     detail:rep.length?('Most recent: '+rep[0].name+', '+rep[0].last.toLowerCase()+'. Oldest: '+rep[rep.length-1].name+', '+rep[rep.length-1].last.toLowerCase()+'.'):'No open replies.',
     action:rep.length?'Answer '+rep[rep.length-1].name+' first, since that reply has waited longest.':'Nothing to answer.'},
-   {attr:'data-lq="meeting"',label:'Discovery calls',st:mtg.length?ok:act,head:mtg.length?mtg.length+(mtg.length===1?' call booked':' calls booked'):'No calls booked',
+   {attr:'data-lq="meeting"',label:'Discovery Calls',st:mtg.length?ok:act,head:mtg.length?mtg.length+(mtg.length===1?' call booked':' calls booked'):'No calls booked',
     detail:mtg.length?mtg.map(l=>l.name+', '+l.co).join('; ')+'.':'No lead has reached the booked stage.',
     action:mtg.length?'Prepare a short brief for Jason before each call.':'Move replied leads toward a call.'},
-   {attr:'data-lq="stalled"',label:'Stalled leads',st:stl.length?watch:ok,head:stl.length+(stl.length===1?' lead stalled':' leads stalled'),
+   {attr:'data-lq="stalled"',label:'Stalled Leads',st:stl.length?watch:ok,head:stl.length+(stl.length===1?' lead stalled':' leads stalled'),
     detail:'Connected with no reply for 4 or more days.',
     action:stl.length?'Send the next touchpoint to '+(stl.length===1?'this lead':'these '+stl.length)+'.':'Every lead has a recent touch.'},
-   {attr:'data-filter="WL"',label:'Response by campaign',st:ok,head:'White Label at '+wl+'%',
+   {attr:'data-filter="WL"',label:'Response By Campaign',st:ok,head:'White Label at '+wl+'%',
     detail:'Direct to Consumer is at '+dtc+'%. Replies include booked calls.',
     action:'Keep White Label outreach first when time is short.'}
   ];
@@ -1098,9 +1176,9 @@ function leads(){
   const q=leadQuick?LQ[leadQuick]:null;
   const list=LEADS.filter(l=>(leadFilter==='All'||l.camp===leadFilter)&&(!q||q.fn(l))&&matchSearch([l.name,l.role,l.co,l.camp==='WL'?'White Label':'Direct to Consumer',l.camp,l.status],leadSearch));
   const ins=leadInsights().map(i=>insightCard(i,i.attr)).join('');
-  return `<div class="section" style="margin-top:22px"><h2>Insights at a glance${sampleTag()}</h2><div class="insights">${ins}</div></div>
-  <div class="section"><h2>Leads${sampleTag()}</h2>${q?`<div class="filters"><button class="chip" data-lq="clear" aria-pressed="true">Showing: ${esc(q.label)} ×</button></div>`:''}<div class="filters" style="align-items:center">${['All','WL','DTC'].map(f=>`<button class="chip" data-filter="${f}" aria-pressed="${f===leadFilter}">${f==='All'?'All leads':f==='WL'?'White Label':'Direct to Consumer'}</button>`).join('')}<input id="lsearch" type="search" class="search push" placeholder="Search leads" aria-label="Search leads" value="${esc(leadSearch)}" autocomplete="off"></div>
-  <div class="list tbl-wrap"><table><thead><tr><th>Lead</th><th>Company</th><th>Campaign</th><th>Status</th><th>Last touch</th></tr></thead><tbody>${list.map(l=>`<tr class="click" data-lead="${l.id}" tabindex="0"><td><b>${esc(l.name)}</b><div class="sub" style="color:var(--muted);font-size:13px">${esc(l.role)}</div></td><td>${esc(l.co)}</td><td>${l.camp==='WL'?'White Label':'Direct to Consumer'}</td><td><span class="pill"><i style="background:${STATUS_COLOR[l.status]}"></i>${esc(l.status)}</span></td><td>${esc(l.last)}</td></tr>`).join('')||`<tr><td colspan="5" style="white-space:normal;padding:28px 16px;text-align:center;color:var(--muted)">No leads match this search.</td></tr>`}</tbody></table></div>
+  return `<div class="section" style="margin-top:22px"><h2>Insights At A Glance${sampleTag()}</h2><div class="insights">${ins}</div></div>
+  <div class="section"><h2>Leads${sampleTag()}</h2>${q?`<div class="filters"><button class="chip" data-lq="clear" aria-pressed="true">Showing: ${esc(q.label)} ×</button></div>`:''}<div class="filters" style="align-items:center">${['All','WL','DTC'].map(f=>`<button class="chip" data-filter="${f}" aria-pressed="${f===leadFilter}">${f==='All'?'All Leads':f==='WL'?'White Label':'Direct to Consumer'}</button>`).join('')}<input id="lsearch" type="search" class="search push" placeholder="Search leads" aria-label="Search leads" value="${esc(leadSearch)}" autocomplete="off"></div>
+  <div class="list tbl-wrap"><table><thead><tr><th>Lead</th><th>Company</th><th>Campaign</th><th>Status</th><th>Last Touch</th></tr></thead><tbody>${list.map(l=>`<tr class="click" data-lead="${l.id}" tabindex="0"><td><b>${esc(l.name)}</b><div class="sub" style="color:var(--muted);font-size:13px">${esc(l.role)}</div></td><td>${esc(l.co)}</td><td>${l.camp==='WL'?'White Label':'Direct to Consumer'}</td><td><span class="pill"><i style="background:${STATUS_COLOR[l.status]}"></i>${esc(l.status)}</span></td><td>${esc(l.last)}</td></tr>`).join('')||`<tr><td colspan="5" style="white-space:normal;padding:28px 16px;text-align:center;color:var(--muted)">No leads match this search.</td></tr>`}</tbody></table></div>
   <p class="foot">Read only view of sample data. Nothing on this tab changes a lead record.</p></div>`;
 }
 
@@ -1181,18 +1259,20 @@ function calendarView(){
   if(!calInit&&ev.length){calInit=true;const ms=new Date(calY,calM,1),me=new Date(calY,calM+1,0);if(!ev.some(e=>e.end>=ms&&e.start<=me)){const late=ev.reduce((a,e)=>e.end>a?e.end:a,ev[0].end);calY=late.getFullYear();calM=late.getMonth();}} const first=new Date(calY,calM,1), last=new Date(calY,calM+1,0), today=TODAY;
   let ws=addDays(first,-((first.getDay()+6)%7)), weeks='';
   while(ws<=last){weeks+=weekHtml(ws,ev,today);ws=addDays(ws,7);}
-  const chips=[['all','All projects'],...brandProjects().map(p=>[p.id,p.title]),['tasks','Open tasks']];
+  const chips=[['all','All Projects'],...brandProjects().map(p=>[p.id,p.title]),['tasks','Open Tasks']];
   const filters=`<div class="filters">${chips.map(c=>`<button class="chip" data-calfilter="${c[0]}" aria-pressed="${calFilter===c[0]}">${esc(c[1])}</button>`).join('')}</div>`;
   const head=`<div class="cal-bar"><div class="cal-title">${MONTHS[calM]} ${calY}</div><div class="cal-ctl"><button class="btn sq" data-calnav="prev" aria-label="Previous month">‹</button><button class="btn" data-calnav="today">Today</button><button class="btn sq" data-calnav="next" aria-label="Next month">›</button></div></div>`;
-  const legend=`<div class="legend"><b>Deliverable stage</b>${STAGES.map(x=>`<span><i style="background:${DSTATUS[x]}"></i>${x}</span>`).join('')}</div>
-  <div class="legend"><b>Task status</b>${TASK_STATES.map(x=>`<span><i style="background:${DSTATUS[x]}"></i>${x}</span>`).join('')}</div>`;
+  const legend=`<div class="legend"><b>Deliverable Stage</b>${STAGES.map(x=>`<span><i style="background:${DSTATUS[x]}"></i>${lbl(x)}</span>`).join('')}</div>
+  <div class="legend"><b>Task Status</b>${TASK_STATES.map(x=>`<span><i style="background:${DSTATUS[x]}"></i>${lbl(x)}</span>`).join('')}</div>`;
   const undated=brandProjects().filter(p=>calFilter==='all'||calFilter===p.id).reduce((n,p)=>n+p.delivs.filter(x=>!calSpan(x)).length,0);
   const note=calFilter==='tasks'?'Open tasks span their Start date to their due date.':'Deliverables span their earliest recorded or task start date to their due date, which is the latest due date among their tasks, or the scheduled publish date. Posts in '+POST_PROJECT+' sit on their latest recorded date or due date. '+undated+(undated===1?' deliverable has':' deliverables have')+' no dates yet and stay off the calendar.';
   return filters+head+`<div class="cal"><div class="dow">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div>${x}</div>`).join('')}</div>${weeks}</div>`+agendaHtml(ev)+legend+`<p class="foot">${esc(note)} Click any item for full details.</p>`;
 }
 const safeUrl=(u)=>typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)?u:null;
-function openLink(x){const u=safeUrl(x.link_to_doc_sheet);return u?`<a class="open-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${x.stage==='Client review'?'Open to review':'Open'}: ${esc(x.title)} (opens in a new tab)">${x.stage==='Client review'?'Open to review':'Open'} <span aria-hidden="true">↗</span></a>`:'';}
-function statusPill(label,color){return `<span class="pill"><i style="background:${color}"></i>${esc(label)}</span>`;}
+function openLink(x){const u=safeUrl(x.link_to_doc_sheet);return u?`<a class="open-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="${x.stage==='Client review'?'Open To Review':'Open'}: ${esc(x.title)} (opens in a new tab)">${x.stage==='Client review'?'Open To Review':'Open'} <span aria-hidden="true">↗</span></a>`:'';}
+const DL={'Client review':'Jason','Not started':'Not Started','In progress':'In Progress','No stage':'No Stage','No status':'No Status'};
+const lbl=(s)=>DL[s]||s;
+function statusPill(label,color){return `<span class="pill"><i style="background:${color}"></i>${esc(lbl(label))}</span>`;}
 function whenText(t){return [t.do_date?'Start date '+fmt(t.do_date):null,t.due_date?'due '+fmt(t.due_date):null].filter(Boolean).join(', ')||'No dates set';}
 function taskRow(t){return `<div class="tk"><div class="tk-top"><b>${esc(t.title)}</b>${statusPill(t.status||'No status',DSTATUS[t.status]||'#8e8e93')}</div><div class="tk-sub">${esc(whenText(t))}${t.deliverable?'. Deliverable: '+esc(t.deliverable):''}</div></div>`;}
 function delivRow(x){const dt=delivDates(x);return `<div class="tk"><div class="tk-top"><b>${esc(x.title)}</b>${statusPill(x.stage||'No stage',DSTATUS[x.stage]||'#8e8e93')}</div><div class="tk-sub">${esc(x.project||'No project')}${dt.length?'. Latest date: '+esc(fmt(dt[dt.length-1])):''}</div>${openLink(x)}</div>`;}
@@ -1206,8 +1286,8 @@ function deliverableModal(id){
   openModal(`<div class="eyebrow">${esc(d.project||'No project')}</div><h3 id="modal-title">${esc(d.title)}</h3>
   <div style="margin:10px 0 0">${statusPill(d.stage||'No stage',DSTATUS[d.stage]||'#8e8e93')}</div>
   ${openLink(d)}
-  ${kvHtml([['Due date',dOrNot(d.due)],['Started',dOrNot(d.date_started)],['Sent for review',dOrNot(d.date_submitted_for_review)],['Verdict',d.client_verdict?d.client_verdict:d.date_verdict?fmtLong(d.date_verdict):(['Scheduled','Published','Sent'].includes(d.stage)?'Not recorded':'Not yet')],['Done',dOrNot(d.date_done)],['Linked tasks',tasks.length?doneN+' of '+tasks.length+' done':'None']])}
-  <h4 style="margin:20px 0 4px">Linked tasks</h4>
+  ${kvHtml([['Due Date',dOrNot(d.due)],['Started',dOrNot(d.date_started)],['Sent For Review',dOrNot(d.date_submitted_for_review)],['Verdict',d.client_verdict?d.client_verdict:d.date_verdict?fmtLong(d.date_verdict):(['Scheduled','Published','Sent'].includes(d.stage)?'Not recorded':'Not yet')],['Done',dOrNot(d.date_done)],['Linked Tasks',tasks.length?doneN+' of '+tasks.length+' done':'None']])}
+  <h4 style="margin:20px 0 4px">Linked Tasks</h4>
   ${tasks.length?listHtml('tasks',tasks.slice().sort(byDue),60):'<div class="foot">No linked tasks.</div>'}
   `);
 }
@@ -1215,13 +1295,13 @@ function taskModal(id){
   const t=DB.tById[id];
   openModal(`<div class="eyebrow">${esc(t.deliverable||t.client.join(', ')||'Task')}</div><h3 id="modal-title">${esc(t.title)}</h3>
   <div style="margin:10px 0 0">${statusPill(t.status||'No status',DSTATUS[t.status]||'#8e8e93')}</div>
-  ${kvHtml([['Start date',dOrNot(t.do_date)],['Due date',dOrNot(t.due_date)],['Deliverable',t.deliverable||'None'],['Client',t.client.join(', ')||'None']])}
+  ${kvHtml([['Start Date',dOrNot(t.do_date)],['Due Date',dOrNot(t.due_date)],['Deliverable',t.deliverable||'None'],['Client',t.client.join(', ')||'None']])}
   `);
 }
 function projectDrawer(id){
   const p=DB.projects.find(x=>x.id===id), g=projectProgress(p);
   openDrawer(`<div class="eyebrow">${esc(p.client.join(', '))}</div><h3 id="drawer-title">${esc(p.title)}</h3>
-  ${kvHtml([['Status',p.status||'No status'],['Deliverables',String(p.delivs.length)],['Tasks done',g.total?g.done+' of '+g.total:'No linked tasks'],['Open tasks',String(p.tasks.filter(isOpen).length)]])}
+  ${kvHtml([['Status',p.status||'No status'],['Deliverables',String(p.delivs.length)],['Tasks Done',g.total?g.done+' of '+g.total:'No linked tasks'],['Open Tasks',String(p.tasks.filter(isOpen).length)]])}
   <h4 style="margin:20px 0 4px">Deliverables</h4>${listHtml('delivs',p.delivs.slice().sort((a,b)=>STAGES.indexOf(a.stage)-STAGES.indexOf(b.stage)||a.title.localeCompare(b.title)),60)}
   `);
 }
@@ -1246,7 +1326,7 @@ const CHART={
  replies:()=>({type:'columns',title:'Replies per day',catHeader:'Date',cats:DAILY.map(x=>({label:fmtD(x.d),tip:DOW[x.d.getDay()]+', '+fmtD(x.d),date:x.d})),series:[{name:'Replies',color:'var(--s1)',vals:DAILY.map(x=>x.replies)}],stack:false}),
  li_reach:()=>{const V=anView();return {type:'columns',title:'Unique impressions per week',catHeader:'Week of',labelEvery:anEvery(V.length),cats:anCats(V),series:[{name:'Unique impressions',color:'var(--s1)',vals:V.map(w=>w.v.unique_impressions)}],stack:false};},
  li_engage:()=>{const V=anView();return {type:'columns',title:'Interactions per week',catHeader:'Week of',labelEvery:anEvery(V.length),cats:anCats(V),series:[{name:'Clicks',color:'var(--s1)',vals:V.map(w=>w.v.clicks)},{name:'Reactions',color:'var(--s2)',vals:V.map(w=>w.v.reactions)},{name:'Comments',color:'var(--s3)',vals:V.map(w=>w.v.comments)},{name:'Reposts',color:'var(--sgray)',vals:V.map(w=>w.v.reposts)}],stack:true,labelTotals:true};},
- li_followers:()=>{const V=anView();return {type:'line',int:true,weekly:true,labelEvery:anEvery(V.length),title:'Net new followers, cumulative',x:V.map(w=>w.start),valFmt:fmtN,series:[{name:'Net new followers',vals:V.map(w=>w.v.cumulative_new_followers),color:'var(--s1)',area:true}]};},
+ li_followers:()=>{const V=anView();return {type:'line',int:true,weekly:true,labelEvery:anEvery(V.length),title:'Net new followers, cumulative',x:V.map(w=>w.start),valFmt:fmtN,series:[{name:'Net New Followers',vals:V.map(w=>w.v.cumulative_new_followers),color:'var(--s1)',area:true}]};},
  li_visitors:()=>{const V=anView();return {type:'columns',title:anSrc==='cath'?'Unique profile visitors per week':'Unique page visitors per week',catHeader:'Week of',labelEvery:anEvery(V.length),cats:anCats(V),series:[{name:'Unique visitors',color:'var(--s3)',vals:V.map(w=>w.v.unique_visitors)}],stack:false};},
  ou_sent:()=>{const V=anView();return {type:'columns',title:'Connection requests per week',catHeader:'Week of',labelEvery:anEvery(V.length),cats:anCats(V),series:[{name:'Requests sent',color:'var(--sgray)',vals:V.map(w=>w.v.connection_requests_sent)},{name:'Accepted',color:'var(--s1)',vals:V.map(w=>w.v.connections_accepted)}],stack:false};},
  ou_touch:()=>{const V=anView();return {type:'columns',title:'Comments and DMs per week',catHeader:'Week of',labelEvery:anEvery(V.length),cats:anCats(V),series:[{name:'Comments',color:'var(--s2)',vals:V.map(w=>w.v.comments_made)},{name:'DMs sent',color:'var(--s1)',vals:V.map(w=>w.v.dms_sent)}],stack:true,labelTotals:true};},
@@ -1364,17 +1444,17 @@ function chartBlock(id,h){
   return `<div class="cb"><div class="cbhead"><div class="seg" role="tablist"><button role="tab" data-cview="chart" aria-selected="true">Chart</button><button role="tab" data-cview="table" aria-selected="false">Table</button></div></div><div class="cbchart"><div class="chartwrap" data-chart="${id}" data-h="${h}" tabindex="0"></div></div><div class="cbtable hide">${chartTable(spec)}</div></div>`;
 }
 const AMETA={
- li_reach:['Weekly reach','Unique impressions per week, weeks start Monday','ComplyDQ LinkedIn Analytics sheet',1],
- li_engage:['Weekly interactions','Clicks, reactions, comments and reposts per week','ComplyDQ LinkedIn Analytics sheet',1],
- li_followers:['Net new followers','Cumulative net new followers by week','ComplyDQ LinkedIn Analytics sheet',1],
+ li_reach:['Weekly Reach','Unique impressions per week, weeks start Monday','ComplyDQ LinkedIn Analytics sheet',1],
+ li_engage:['Weekly Interactions','Clicks, reactions, comments and reposts per week','ComplyDQ LinkedIn Analytics sheet',1],
+ li_followers:['Net New Followers','Cumulative net new followers by week','ComplyDQ LinkedIn Analytics sheet',1],
  li_visitors:['Visitors','Unique visitors per week','ComplyDQ LinkedIn Analytics sheet',1],
- ou_sent:['Requests and acceptances','Connection requests sent and accepted per week, weeks start Monday','Touchpoint Log, ComplyDQ Lead Sources workbook',2],
- ou_touch:['Comments and DMs','Comments made and DMs sent per week, weeks start Monday','Touchpoint Log, ComplyDQ Lead Sources workbook',2],
- ou_reply:['Replies and meetings','DM replies and meetings booked per week, weeks start Monday','Touchpoint Log, ComplyDQ Lead Sources workbook',2],
- ou_rate:['Acceptance rate','Connections accepted over requests sent, rolling 4 weeks, weeks start Monday','Touchpoint Log, ComplyDQ Lead Sources workbook',2]
+ ou_sent:['Requests And Acceptances','Connection requests sent and accepted per week, weeks start Monday','Touchpoint Log, ComplyDQ Lead Sources workbook',2],
+ ou_touch:['Comments And DMs','Comments made and DMs sent per week, weeks start Monday','Touchpoint Log, ComplyDQ Lead Sources workbook',2],
+ ou_reply:['Replies And Meetings','DM replies and meetings booked per week, weeks start Monday','Touchpoint Log, ComplyDQ Lead Sources workbook',2],
+ ou_rate:['Acceptance Rate','Connections accepted over requests sent, rolling 4 weeks, weeks start Monday','Touchpoint Log, ComplyDQ Lead Sources workbook',2]
 };
 function analyticsModal(id){
-  const m=AMETA[id],who=anSrc==='cath'?"David's profile":(id.startsWith('li_')?'LinkedIn company page':'');
+  const m=AMETA[id],who=anSrc==='cath'?"Catherine's profile":(id.startsWith('li_')?'LinkedIn company page':'');
   openModal(`<h3 id="modal-title">${esc(m[0])}</h3><div class="eyebrow">${esc(m[1])}${who?'. '+esc(who):''}${anHasCamp()?'. '+esc(AN_CAMP.find(c=>c[0]===anCamp)[1]):''}</div><div style="margin-top:14px">${chartBlock(id,260)}</div><div class="foot">Source: ${esc(m[2])}.${m[3]===1?' Live data, dates in UTC.':' Live data.'}</div>`);
   mountCharts($('#modal'));
 }
@@ -1390,13 +1470,6 @@ function openModal(html){lastFocus=document.activeElement;$('#modal').innerHTML=
 function openDrawer(html){lastFocus=document.activeElement;$('#drawer').innerHTML=`<button class="x" data-close aria-label="Close">×</button>`+html;$('#drawer').classList.add('on');$('#scrim').classList.add('on');$('#drawer .x').focus();}
 function closeAll(){['#modal','#drawer'].forEach(s=>$(s).classList.remove('on'));$('#scrim').classList.remove('on');if(lastFocus&&lastFocus.focus)lastFocus.focus();}
 function kvHtml(rows){return `<div class="kv">${rows.map(r=>`<div>${esc(r[0])}</div><div>${esc(r[1])}</div>`).join('')}</div>`;}
-function cardModal(c){
-  openModal(`<h3 id="modal-title">${esc(c.label)}</h3><div class="eyebrow">${esc(c.hint)}</div>
-  <div class="big">${esc(c.value)}${c.unit?` <small style="font-size:20px;color:var(--muted);letter-spacing:0">${esc(c.unit)}</small>`:''}</div>
-  <div class="delta ${c.dir}">${esc(c.delta)}</div>
-  <h4 style="margin:20px 0 4px">${c.kind==='tasks'?'Tasks':'Deliverables'}</h4>${listHtml(c.kind,c.items)}
-  `);
-}
 function listDrawer(a){
   openDrawer(`<div class="eyebrow">${esc(a.s)}</div><h3 id="drawer-title">${esc(a.t)}</h3>${listHtml(a.kind,a.list,60)}`);
 }
@@ -1407,24 +1480,18 @@ function leadDrawer(id){
   openDrawer(`<div class="eyebrow">${l.camp==='WL'?'White Label':'Direct to Consumer'}</div><h3 id="drawer-title">${esc(l.name)}</h3>
   <div class="eyebrow">${esc(l.role)}, ${esc(l.co)}</div>
   <div style="margin:12px 0 4px"><span class="pill"><i style="background:${STATUS_COLOR[l.status]}"></i>${esc(l.status)}</span></div>
-  ${kvHtml([['Last touchpoint',l.touch],['Last activity',l.last],['Next step',l.next]])}
+  ${kvHtml([['Last Touchpoint',l.touch],['Last Activity',l.last],['Next Step',l.next]])}
   <h4 style="margin:22px 0 4px">Touchpoints</h4><ul class="tl">${steps.slice(0,idx+1).map(s=>`<li>${s}</li>`).join('')}</ul>
   <div class="foot">Sample data. Read only.</div>`);
 }
 function simpleDrawer(title,eyebrow,rows,text){
   openDrawer(`<div class="eyebrow">${esc(eyebrow)}</div><h3 id="drawer-title">${esc(title)}</h3>${text?`<p>${esc(text)}</p>`:''}${rows?kvHtml(rows):''}`);
 }
-function pipelineModal(){
-  const order=Object.keys(STATUS_COLOR);
-  openModal(`<h3 id="modal-title">Pipeline</h3><div class="eyebrow">${LEADS.length} active leads by status</div>`+
-   order.map(s=>`<h4 style="margin:18px 0 2px"><span class="pill"><i style="background:${STATUS_COLOR[s]}"></i>${s}</span></h4>`+kvHtml(LEADS.filter(l=>l.status===s).map(l=>[l.name+', '+l.co,l.camp]))).join('')+
-   `<div class="foot">Source: Leads sheet. Updated today, 7:30 AM.</div>`);
-}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200);}
 
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-an],[data-lq],[data-cview],[data-achart],[data-view],[data-calnav],[data-calfilter],[data-cal],[data-brand],[data-tab],[data-card],[data-dfilter],[data-task],[data-dp],[data-pday],[data-pnav],[data-ppreset],[data-dclear],[data-dsort],[data-att],[data-pipeline],[data-proj],[data-deliv],[data-slot],[data-filter],[data-lead],[data-close]');
+  const t=e.target.closest('[data-an],[data-lq],[data-cview],[data-achart],[data-view],[data-calnav],[data-calfilter],[data-cal],[data-brand],[data-tab],[data-dfilter],[data-task],[data-dp],[data-pday],[data-pnav],[data-ppreset],[data-dclear],[data-dsort],[data-stage],[data-aview],[data-proj],[data-deliv],[data-slot],[data-filter],[data-lead],[data-close]');
   if(!t){return;}
   const d=t.dataset;
   if(d.an!==undefined){const [k,v]=d.an.split(':');if(k==='src')anSrc=v;else if(k==='range')anRange=v;else anCamp=v;render();const b=document.querySelector('[data-an="'+d.an+'"]');if(b)b.focus();return;}
@@ -1437,7 +1504,6 @@ document.addEventListener('click',e=>{
   if(d.cal!==undefined) return openCal(d.cal);
   if(d.brand!==undefined) return go(d.brand,'Overview');
   if(d.tab!==undefined) return go(brand,d.tab);
-  if(d.card!==undefined) return cardModal(kpiSpecs().find(c=>c.id===d.card));
   if(d.dsort!==undefined){const k=d.dsort;if(delivSort.key!==k)delivSort={key:k,dir:'asc'};else if(delivSort.dir==='asc')delivSort={key:k,dir:'desc'};else delivSort={key:null,dir:null};render();const hb=document.querySelector('[data-dsort="'+k+'"]');if(hb)hb.focus();return;}
   if(d.dfilter!==undefined){delivFilter=d.dfilter;return render();}
   if(d.dclear!==undefined){delivFilter='All';delivSearch='';delivProject='All';dueFrom=dueTo=null;dpOpen=false;dpPick=null;return render();}
@@ -1446,8 +1512,8 @@ document.addEventListener('click',e=>{
   if(d.pday!==undefined){if(!dpPick){dpPick=d.pday;}else{const a=dpPick,z=d.pday;dueFrom=a<=z?a:z;dueTo=a<=z?z:a;dpPick=null;dpOpen=false;}return render();}
   if(d.ppreset!==undefined){const k=d.ppreset,t=TODAY;if(k==='7'){dueFrom=TODAY_S;dueTo=PLUS7_S;}else if(k==='month'){dueFrom=ymd(new Date(t.getFullYear(),t.getMonth(),1));dueTo=ymd(new Date(t.getFullYear(),t.getMonth()+1,0));}else if(k==='past'){dueFrom=null;dueTo=ymd(addDays(t,-1));}else{dueFrom=dueTo=null;}dpOpen=false;dpPick=null;return render();}
   if(d.task!==undefined) return taskModal(d.task);
-  if(d.att!==undefined) return listDrawer(attentionItems()[d.att]);
-  if(d.pipeline!==undefined) return pipelineModal();
+  if(d.stage!==undefined){const st=d.stage;return listDrawer({t:stageName(st),s:'Deliverables at this stage'+(st==='Client review'?', oldest first':''),kind:'delivs',list:stageItems(st)});}
+  if(d.aview!==undefined){anSrc=d.aview;return go(brand,'Analytics');}
   if(d.proj!==undefined) return projectDrawer(d.proj);
   if(d.deliv!==undefined) return deliverableModal(d.deliv);
   if(d.slot!==undefined) return openModal(`<h3 id="modal-title">${esc(d.slot)}</h3><div class="eyebrow">Chart area reserved</div><div class="slot">Trend appears after 2 weeks of data</div><div class="foot">Each point comes from a daily snapshot row: date, brand, metric, value.</div>`);
