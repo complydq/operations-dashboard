@@ -876,7 +876,7 @@ function deliverables(){
   return `<div class="section"><div class="filters" style="align-items:center">${select}${dpHtml()}${active?'<button class="chip" data-dclear="1">Clear filters</button>':''}<span class="foot" style="margin:0 0 0 auto">Showing ${rows.length} of ${all.length} deliverables. Due date is the latest due date among a deliverable's linked tasks, or its scheduled publish date when no task has one.</span></div><div class="filters" style="align-items:center">${chips}<input id="dsearch" type="search" class="search push" placeholder="Search deliverables" aria-label="Search deliverables" value="${esc(delivSearch)}" autocomplete="off"></div><div class="list tbl-wrap"><table style="min-width:860px"><thead><tr>${sortTh('title','Deliverable')}${sortTh('project','Project')}${sortTh('due','Due date')}${sortTh('date_started','Started')}${sortTh('date_submitted_for_review','Sent for review')}<th>Verdict</th>${sortTh('date_done','Done')}${sortTh('stage','Stage')}</tr></thead><tbody>${body}</tbody></table></div></div>`;
 }
 /* ---------- Analytics tab: sources, filters, live insights ---------- */
-const AN_SRC=[['li','LinkedIn Company Page','linkedin'],['cath',"Catherine's Profile",'catherine'],['out','LinkedIn Outreach','outreach'],['email','Email Outreach','email'],['blog','Blog','blog']];
+const AN_SRC=[['li','LinkedIn Company Page','linkedin'],['cath',"David's Profile",'catherine'],['out','LinkedIn Outreach','outreach'],['email','Email Outreach','email'],['blog','Blog','blog']];
 const AN_RANGE=[['4w','Last 4 Weeks',4],['12w','Last 12 Weeks',12],['all','All',0]];
 const AN_CAMP=[['All','All Campaigns'],['WL','White Label'],['DTC','Direct to Consumer']];
 const AN_KEYS={
@@ -888,7 +888,7 @@ const AN_KEYS={
 AN_KEYS.catherine=AN_KEYS.linkedin;
 const AN_CARRY=['cumulative_new_followers'];
 const AN_AWAIT={
- catherine:"Catherine's profile analytics start when her profile goes live, about Nov 16. Rows appear here after the first weekly export.",
+ catherine:"David's profile analytics start when the profile goes live. Rows appear here after the first weekly export.",
  outreach:'Connection requests, acceptances, comments, DMs, replies and meetings appear here after the first weekly roll-up from the Touchpoint Log.',
  email:'Sends, opens, clicks and replies appear here after the first weekly roll-up.',
  blog:'Sessions, calls to action and trial signups appear here after the first weekly roll-up.',
@@ -1374,7 +1374,7 @@ const AMETA={
  ou_rate:['Acceptance rate','Connections accepted over requests sent, rolling 4 weeks, weeks start Monday','Touchpoint Log, ComplyDQ Lead Sources workbook',2]
 };
 function analyticsModal(id){
-  const m=AMETA[id],who=anSrc==='cath'?"Catherine's profile":(id.startsWith('li_')?'LinkedIn company page':'');
+  const m=AMETA[id],who=anSrc==='cath'?"David's profile":(id.startsWith('li_')?'LinkedIn company page':'');
   openModal(`<h3 id="modal-title">${esc(m[0])}</h3><div class="eyebrow">${esc(m[1])}${who?'. '+esc(who):''}${anHasCamp()?'. '+esc(AN_CAMP.find(c=>c[0]===anCamp)[1]):''}</div><div style="margin-top:14px">${chartBlock(id,260)}</div><div class="foot">Source: ${esc(m[2])}.${m[3]===1?' Live data, dates in UTC.':' Live data.'}</div>`);
   mountCharts($('#modal'));
 }
