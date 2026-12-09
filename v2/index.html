@@ -350,7 +350,22 @@ class Component extends DCLogic {
       document.addEventListener('contextmenu', (e) => { if (this.td && this.td.on) e.preventDefault(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.state.tile) this.setState({ tile: '' }); if (e.key === 'Escape' && this.state.bulkOpen) this.setState({ bulkOpen: false }); if (e.key === 'Escape' && this.state.dayModal) this.setState({ dayModal: '' }); });
       window.OpsAuth.subscribe((a) => this.setState({ auth: a.state === 'in', authState: a.state, authEmail: a.email || '' }));
-      window.OpsData.subscribe((d) => this.setState(d.error ? { tasks: d.tasks, settings: d.settings, log: d.log, toast: d.error } : { tasks: d.tasks, settings: d.settings, log: d.log }));
+      window.OpsData.subscribe((d) => this.setState(
+  d.error
+    ? {
+        tasks: d.tasks,
+        settings: d.settings,
+        log: d.log,
+        people: d.people || [],
+        toast: d.error
+      }
+    : {
+        tasks: d.tasks,
+        settings: d.settings,
+        log: d.log,
+        people: d.people || []
+      }
+));
     });
     this.cfg = {"view": "List", "sel": "", "page": "over", "record": false, "dark": false, "views": ["List", "Board", "Calendar"], "side": true, "th": {"bg": "#ffffff", "card": "#ffffff", "wid": "#f3f5f8", "ink": "#131a2a", "mut": "#5b657a", "line": "#dfe3ec", "accent": "#2f4bd8", "onaccent": "#ffffff", "side": "#111a2e", "sideink": "#c9d3e8", "sideon": "#26345a", "sideonink": "#ffffff"}};
     this.state = {
