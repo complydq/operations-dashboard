@@ -6,7 +6,15 @@ import { db } from './auth-gate.js';
 let stop = null;
 let stopSettings = null;
 let stopLog = null;
-let current = { tasks: [], settings: null, log: [], error: '' };
+let stopContacts = null;
+
+let current = {
+  tasks: [],
+  settings: null,
+  log: [],
+  people: [],
+  error: ''
+};
 const push = (patch) => { current = Object.assign({}, current, patch); window.OpsData.emit(current); };
 let who = '';
 
@@ -26,6 +34,7 @@ export function startData(email) {
   if (stop) stop();
   if (stopSettings) stopSettings();
   if (stopLog) stopLog();
+  if (stopContacts) stopContacts();
   const col = collection(db, 'tasks');
   stop = onSnapshot(col, (snap) => {
     const tasks = snap.docs.map(toTask).sort((a, b) => String(b.id).localeCompare(String(a.id)));
@@ -37,16 +46,39 @@ export function startData(email) {
   stopLog = onSnapshot(query(collection(db, 'activity'), orderBy('at', 'desc'), limit(500)), (snap) => {
     push({ log: snap.docs.map((x) => { const v = x.data(); return { text: v.text, id: v.taskId || '', aid: x.id, mine: v.by === who, at: v.at && v.at.toMillis ? v.at.toMillis() : Date.now() }; }) });
   }, () => push({ log: [] }));
+    stopContacts = onSnapshot(collection(db, 'contacts'), (snap) => {
+    const people = snap.docs.map((d) =>
+      Object.assign({}, clean(d.data()), { id: d.id })
+    );
+
+    push({ people });
+  }, (error) => {
+    console.error('Contacts listener failed:', error);
+    push({
+      people: [],
+      error: 'Contacts could not load. Check your connection and reload.'
+    });
+  });
 }
 
 export function stopData() {
   if (stop) stop();
   if (stopSettings) stopSettings();
-  if (stopLog) stopLog();
+  if (stopLog) stop();
+  if (stopContacts) stopContacts();
+
   stop = null;
   stopSettings = null;
   stopLog = null;
-  push({ tasks: [], settings: null, log: [], error: '' });
+  stopContacts = null;
+
+  push({
+    tasks: [],
+    settings: null,
+    log: [],
+    people: [],
+    error: ''
+  });
 }
 
 const fail = () => push({ error: 'That change did not save. Reload and try again.' });
