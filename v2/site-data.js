@@ -7,7 +7,8 @@ let stop = null;
 let stopSettings = null;
 let stopLog = null;
 let stopContacts = null;
-let current = { tasks: [], settings: null, log: [], people: [], error: '' };
+let stopDeals = null;
+let current = { tasks: [], settings: null, log: [], people: [], deals: [], error: '' };
 const push = (patch) => { current = Object.assign({}, current, patch); window.OpsData.emit(current); };
 let who = '';
 
@@ -28,15 +29,20 @@ export function startData(email) {
   if (stopSettings) stopSettings();
   if (stopLog) stopLog();
   if (stopContacts) stopContacts();
+  if (stopDeals) stopDeals();
   const col = collection(db, 'tasks');
   stop = onSnapshot(col, (snap) => {
     const tasks = snap.docs.map(toTask).sort((a, b) => String(b.id).localeCompare(String(a.id)));
     push({ tasks, error: '' });
   }, () => push({ tasks: [], error: 'Tasks could not load. Check your connection and reload.' }));
   stopContacts = onSnapshot(collection(db, 'contacts'), (snap) => {
-    const people = snap.docs.map((d) => Object.assign({ id: d.id, name: '', company: '', email: '', phone: '', account: '' }, clean(d.data()), { id: d.id }));
+    const people = snap.docs.map((d) => Object.assign({ id: d.id, name: '', company: '', email: '', phone: '', account: '', tags: [] }, clean(d.data()), { id: d.id }));
     push({ people });
   }, () => push({ people: [], error: 'Contacts could not load. Check your connection and reload.' }));
+  stopDeals = onSnapshot(collection(db, 'deals'), (snap) => {
+    const deals = snap.docs.map((d) => Object.assign({ id: d.id, name: '', account: '', stage: '', status: 'open', value: 0 }, clean(d.data()), { id: d.id }));
+    push({ deals });
+  }, () => push({ deals: [], error: 'Deals could not load. Check your connection and reload.' }));
   stopSettings = onSnapshot(doc(db, 'settings', 'main'), (snap) => {
     push({ settings: snap.exists() ? clean(snap.data()) : null });
   }, () => push({ settings: null }));
@@ -50,11 +56,13 @@ export function stopData() {
   if (stopSettings) stopSettings();
   if (stopLog) stopLog();
   if (stopContacts) stopContacts();
+  if (stopDeals) stopDeals();
   stop = null;
   stopSettings = null;
   stopLog = null;
   stopContacts = null;
-  push({ tasks: [], settings: null, log: [], people: [], error: '' });
+  stopDeals = null;
+  push({ tasks: [], settings: null, log: [], people: [], deals: [], error: '' });
 }
 
 const fail = () => push({ error: 'That change did not save. Reload and try again.' });
