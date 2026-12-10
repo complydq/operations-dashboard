@@ -10,7 +10,7 @@ const first = (user) => {
 window.OpsAuth.setImpl({ signIn: () => signIn().catch(() => {}), signOut: () => signOutUser() });
 startAuthGate({
   onApproved: (user, access) => {
-    window.OpsAuth.emit({ state: 'in', email: user.email, first: first(user), access });
+    window.OpsAuth.emit({ state: 'in', email: user.email, first: first(user), photo: user.photoURL || '', access });
     startData(user.email, access);
   },
   onSignedOut: () => { stopData(); window.OpsAuth.emit({ state: 'out' }); },
