@@ -1604,8 +1604,9 @@ import { db } from './auth-gate.js';
 import { collection, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 let stop=null;
 startAuthGate({
-  onApproved: () => {
+  onApproved: (user, access) => {
     if(stop) stop();
+    if(!access || access.pages.indexOf('marketing') < 0){ window.mktFail('This account does not have access to the Marketing Dashboard.'); return; }
     stop = onSnapshot(collection(db, 'marketing'), (snap) => {
       const docs = {}; snap.forEach((d) => { docs[d.id] = d.data(); });
       window.mktDeliver(docs);

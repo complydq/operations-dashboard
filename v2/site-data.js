@@ -1,5 +1,5 @@
 // Live task data for the page. Reads and writes Firestore. Starts only after an approved sign in.
-import { collection, doc, onSnapshot, setDoc, updateDoc, serverTimestamp, query, orderBy, limit }
+import { collection, doc, onSnapshot, setDoc, updateDoc, serverTimestamp, query, orderBy, limit, where }
   from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import { db } from './auth-gate.js';
 
@@ -8,6 +8,7 @@ let stopSettings = null;
 let stopLog = null;
 let stopContacts = null;
 let stopDeals = null;
+let stopAccess = null;
 let current = { tasks: [], settings: null, log: [], people: [], deals: [], error: '' };
 const push = (patch) => { current = Object.assign({}, current, patch); window.OpsData.emit(current); };
 let who = '';
@@ -23,49 +24,67 @@ function toTask(d) {
   );
 }
 
-export function startData(email) {
+// Runs one listener per query and merges their documents by id. Firestore refuses a read that could return
+// records the rules do not permit, so people with limited access listen with filters (one per owner or business).
+function listenMerged(queries, build, onAll, onErr) {
+  const parts = queries.map(() => []);
+  const stops = queries.map((q, i) => onSnapshot(q, (snap) => {
+    parts[i] = snap.docs;
+    const seen = {};
+    const docs = [].concat(...parts).filter((d) => (seen[d.id] ? false : (seen[d.id] = true)));
+    onAll(docs.map(build));
+  }, onErr));
+  return () => stops.forEach((s) => s());
+}
+
+export function startData(email, access) {
   who = email;
-  if (stop) stop();
-  if (stopSettings) stopSettings();
-  if (stopLog) stopLog();
-  if (stopContacts) stopContacts();
-  if (stopDeals) stopDeals();
-  const col = collection(db, 'tasks');
-  stop = onSnapshot(col, (snap) => {
-    const tasks = snap.docs.map(toTask).sort((a, b) => String(b.id).localeCompare(String(a.id)));
-    push({ tasks, error: '' });
-  }, () => push({ tasks: [], error: 'Tasks could not load. Check your connection and reload.' }));
-  stopContacts = onSnapshot(collection(db, 'contacts'), (snap) => {
-    const people = snap.docs.map((d) => Object.assign({ id: d.id, name: '', company: '', email: '', phone: '', account: '', tags: [] }, clean(d.data()), { id: d.id }));
-    push({ people });
-  }, () => push({ people: [], error: 'Contacts could not load. Check your connection and reload.' }));
-  stopDeals = onSnapshot(collection(db, 'deals'), (snap) => {
-    const deals = snap.docs.map((d) => Object.assign({ id: d.id, name: '', account: '', stage: '', status: 'open', value: 0 }, clean(d.data()), { id: d.id }));
-    push({ deals });
-  }, () => push({ deals: [], error: 'Deals could not load. Check your connection and reload.' }));
+  stopData(true);
+  const a = access || { role: 'user', pages: [], businesses: [], taskScope: 'assigned', contactAccounts: [], ownerName: '' };
+  const full = a.role === 'admin' || a.pages.indexOf('allTasks') >= 0;
+  const has = (k) => a.pages.indexOf(k) >= 0;
+  const taskQueries = full ? [collection(db, 'tasks')] : [query(collection(db, 'tasks'), where('owner', '==', a.ownerName || '-'))]
+    .concat(a.taskScope === 'business' ? a.businesses.map((b) => query(collection(db, 'tasks'), where('biz', '==', b))) : []);
+  stop = listenMerged(taskQueries, toTask,
+    (list) => push({ tasks: list.sort((x, y) => String(y.id).localeCompare(String(x.id))), error: '' }),
+    () => push({ tasks: [], error: 'Tasks could not load. Check your connection and reload.' }));
+  const acctQueries = (name) => full ? [collection(db, name)] : a.contactAccounts.map((c) => query(collection(db, name), where('account', '==', c)));
+  if (has('contacts') || has('deals')) {
+    stopContacts = listenMerged(acctQueries('contacts'), (d) => Object.assign({ id: d.id, name: '', company: '', email: '', phone: '', account: '', tags: [] }, clean(d.data()), { id: d.id }),
+      (people) => push({ people }), () => push({ people: [], error: 'Contacts could not load. Check your connection and reload.' }));
+  }
+  if (has('deals')) {
+    stopDeals = listenMerged(acctQueries('deals'), (d) => Object.assign({ id: d.id, name: '', account: '', stage: '', status: 'open', value: 0 }, clean(d.data()), { id: d.id }),
+      (deals) => push({ deals }), () => push({ deals: [], error: 'Deals could not load. Check your connection and reload.' }));
+  }
   stopSettings = onSnapshot(doc(db, 'settings', 'main'), (snap) => {
     push({ settings: snap.exists() ? clean(snap.data()) : null });
   }, () => push({ settings: null }));
-  stopLog = onSnapshot(query(collection(db, 'activity'), orderBy('at', 'desc'), limit(500)), (snap) => {
-    push({ log: snap.docs.map((x) => { const v = x.data(); return { text: v.text, id: v.taskId || '', aid: x.id, mine: v.by === who, at: v.at && v.at.toMillis ? v.at.toMillis() : Date.now() }; }) });
-  }, () => push({ log: [] }));
+  if (has('changeLog')) {
+    stopLog = onSnapshot(query(collection(db, 'activity'), orderBy('at', 'desc'), limit(500)), (snap) => {
+      push({ log: snap.docs.map((x) => { const v = x.data(); return { text: v.text, id: v.taskId || '', aid: x.id, mine: v.by === who, at: v.at && v.at.toMillis ? v.at.toMillis() : Date.now() }; }) });
+    }, () => push({ log: [] }));
+  }
+  if (a.role === 'admin' && window.OpsAccessAdmin) {
+    stopAccess = onSnapshot(collection(db, 'userAccess'), (snap) => {
+      window.OpsAccessAdmin.emit(snap.docs.map((d) => Object.assign({ email: d.id }, clean(d.data()))).sort((x, y) => x.email.localeCompare(y.email)));
+    }, () => window.OpsAccessAdmin.emit([]));
+  }
 }
 
-export function stopData() {
-  if (stop) stop();
-  if (stopSettings) stopSettings();
-  if (stopLog) stopLog();
-  if (stopContacts) stopContacts();
-  if (stopDeals) stopDeals();
-  stop = null;
-  stopSettings = null;
-  stopLog = null;
-  stopContacts = null;
-  stopDeals = null;
-  push({ tasks: [], settings: null, log: [], people: [], deals: [], error: '' });
+export function stopData(keepState) {
+  [stop, stopSettings, stopLog, stopContacts, stopDeals, stopAccess].forEach((s) => { if (s) s(); });
+  stop = stopSettings = stopLog = stopContacts = stopDeals = stopAccess = null;
+  if (!keepState) push({ tasks: [], settings: null, log: [], people: [], deals: [], error: '' });
 }
 
 const fail = () => push({ error: 'That change did not save. Reload and try again.' });
+
+if (window.OpsAccessAdmin) {
+  window.OpsAccessAdmin.setImpl({
+    save: (email, data) => setDoc(doc(db, 'userAccess', String(email).trim().toLowerCase()), Object.assign(clean(data), { updatedBy: who, updatedAt: serverTimestamp() })),
+  });
+}
 
 window.OpsData.setImpl({
   logActivity: (text, taskId) => {

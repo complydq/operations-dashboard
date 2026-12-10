@@ -9,10 +9,10 @@ const first = (user) => {
 
 window.OpsAuth.setImpl({ signIn: () => signIn().catch(() => {}), signOut: () => signOutUser() });
 startAuthGate({
-  onApproved: (user) => {
-    window.OpsAuth.emit({ state: 'in', email: user.email, first: first(user) });
-    startData(user.email);
+  onApproved: (user, access) => {
+    window.OpsAuth.emit({ state: 'in', email: user.email, first: first(user), access });
+    startData(user.email, access);
   },
   onSignedOut: () => { stopData(); window.OpsAuth.emit({ state: 'out' }); },
-  onDenied: (email) => { stopData(); window.OpsAuth.emit({ state: 'denied', email }); }
+  onDenied: (email, why) => { stopData(); window.OpsAuth.emit({ state: 'denied', email, why: why || 'unapproved' }); }
 });
