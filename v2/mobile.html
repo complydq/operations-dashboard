@@ -18,7 +18,7 @@ return{today:today,month:function(){return Number(today().slice(5,7))-1},
 plus:function(n){var t=today();var d=new Date(Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8)+n));return ymd(d)}};})();
 </script>
 <script src="search.js"></script>
-<script src="tour.js"></script><script src="support.js"></script>
+<script src="tour.js"></script><script src="support.js"></script><script src="ask.js"></script>
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
 <script src="vendor/dc-runtime.js"></script>
@@ -556,7 +556,7 @@ class Component extends DCLogic {
       weekOpts: choice('week', ['Sunday', 'Monday']), startOpts: choice('start', ['Overview', 'All Tasks']), mailOpts: choice('mail', ['On', 'Off']),
       tz: s.tz, setTz: set('tz'), dows: ws ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ghlNav: ghlNav, rail: rail, title: titles[s.page],
       onTasks: onT, onContacts: s.page === 'contacts', onDeals: s.page === 'deals', onLog: s.page === 'log', onPipe: s.page === 'pipe', onMkt: s.page === 'mkt', mktSrc: 'marketing.html?theme=' + (dark ? 'dark' : 'light'), onCr: s.page === 'cr', crSrc: 'content-review.html?theme=' + (dark ? 'dark' : 'light'), onKb: s.page === 'kb', kbSrc: 'knowledge-base.html?theme=' + (dark ? 'dark' : 'light'),
-      hasTour: s.tour >= 0, tourText: tips[s.tour] || '', tourStart: () => window.OpsTour && window.OpsTour.start(), supportOpen: () => window.OpsSupport && window.OpsSupport.open({ page: titles[s.page], tz: s.tz, email: window.OpsAuth.email() }), tourNext: () => this.setState({ tour: s.tour >= 3 ? -1 : s.tour + 1 }),
+      hasTour: s.tour >= 0, tourText: tips[s.tour] || '', tourStart: () => window.OpsTour && window.OpsTour.start(), kbNav: (window.OpsKbNav = go({ cmd: false, page: 'kb', sel: '' })) && 0, supportOpen: () => window.OpsSupport && window.OpsSupport.open({ page: titles[s.page], tz: s.tz, email: window.OpsAuth.email() }), tourNext: () => this.setState({ tour: s.tour >= 3 ? -1 : s.tour + 1 }),
       hasToast: !!s.toast, toast: s.toast, clearToast: () => this.setState({ toast: '' }),
       failLabel: s.fail ? 'GHL Failure: On' : 'GHL Failure: Off', failToggle: () => this.setState({ fail: !s.fail }),
       ghlChange: () => { this.patch('t2', { due: '2026-12-08' }); this.say('GHL moved "Follow up on intro meeting" to Dec 8.', 't2'); },
@@ -566,7 +566,7 @@ class Component extends DCLogic {
       showChat: !!s.chat, closeChat: () => this.setState({ chat: false }), chatMsgs: chatMsgs, chatChips: chatChips, chatQ: s.chatQ || '', setChatQ: set('chatQ'), chatSend: () => ask(s.chatQ || ''), chatKey: e => { if (e.key === 'Enter') ask(s.chatQ || ''); }, cmdQ: s.cmdQ, setCmdQ: set('cmdQ'),
       cmdSubmit: () => { if (hits.length) hits[0].go(); }, cmdKey: e => { if (e.key === 'Enter' && hits.length) hits[0].go(); },
       hits: hits, noHits: !!s.cmdQ.trim() && hits.length === 0,
-      cmds: [['Add Task', { showNew: true, nTitle: '', nDesc: '', nContact: '' }], ['Add Follow-Up', { showNew: true, nDesc: '', nContact: s.cid, nTitle: 'Follow up with ' + con.name }]].map(c => ({ label: c[0], d: ({'Ask Claude': 'M4 5h16v11H9l-5 4z', 'Add Task': 'M12 5v14M5 12h14', 'Add Follow-Up': 'M15 4l5 5-5 5M20 9H9a5 5 0 0 0 0 10h3', 'Go To Overview': 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', 'Needs Your Attention': 'M12 3l10 18H2zM12 10v5M12 18v.5', 'Open Contacts': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 7M18 15a6 6 0 0 1 4 6', 'Open Settings': 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'})[c[0]], go: () => this.setState(Object.assign({ cmd: false, chat: false, toast: '', showNew: false }, c[1])) })), nTitle: s.nTitle, nBiz: s.nBiz, nOwner: s.nOwner, nDue: s.nDue, nContact: s.nContact, setNTitle: set('nTitle'), nDesc: s.nDesc, setNDesc: set('nDesc'), setNBiz: set('nBiz'), setNOwner: set('nOwner'), setNDue: set('nDue'), setNContact: set('nContact'),
+      cmds: [['Add Task', { showNew: true, nTitle: '', nDesc: '', nContact: '' }], ['Add Follow-Up', { showNew: true, nDesc: '', nContact: s.cid, nTitle: 'Follow up with ' + con.name }], ['Ask The Knowledge Base', {}]].map(c => ({ label: c[0], d: ({'Ask The Knowledge Base': 'M5 4h14v12H9l-4 4zM9 8h6M9 11h4', 'Ask Claude': 'M4 5h16v11H9l-5 4z', 'Add Task': 'M12 5v14M5 12h14', 'Add Follow-Up': 'M15 4l5 5-5 5M20 9H9a5 5 0 0 0 0 10h3', 'Go To Overview': 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', 'Needs Your Attention': 'M12 3l10 18H2zM12 10v5M12 18v.5', 'Open Contacts': 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 7M18 15a6 6 0 0 1 4 6', 'Open Settings': 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'})[c[0]], go: () => { if (c[0] === 'Ask The Knowledge Base' && window.OpsAsk) window.OpsAsk.open(); this.setState(Object.assign({ cmd: false, chat: false, toast: '', showNew: false }, c[1])); } })), nTitle: s.nTitle, nBiz: s.nBiz, nOwner: s.nOwner, nDue: s.nDue, nContact: s.nContact, setNTitle: set('nTitle'), nDesc: s.nDesc, setNDesc: set('nDesc'), setNBiz: set('nBiz'), setNOwner: set('nOwner'), setNDue: set('nDue'), setNContact: set('nContact'),
       saveNew: () => {
         if (!s.nTitle.trim()) { this.setState({ toast: 'Enter a task title first.' }); return; }
         const id = window.OpsData.newId(), ghl = false, title = s.nTitle.trim();
