@@ -30,7 +30,7 @@
   var steps = [
     { title: 'Welcome', body: 'This is the Operations Dashboard. This tour points at each main control. Nothing you do in the tour is saved.' },
     { title: 'Navigation', body: 'The left side lists every view. Overview shows the big picture. Businesses filters tasks by company. GoHighLevel holds contacts, deals and appointments.', el: function () { var b = q('.brand'); return b && b.parentElement; } },
-    { title: 'All Tasks', body: 'Every task from the dashboard and from GoHighLevel lives here.', hint: 'Click All Tasks.', el: function () { return navBtn('All Tasks'); }, hit: true, wait: 400 },
+    { title: 'All Tasks', body: 'Every task from the dashboard and from GoHighLevel lives here.', hint: 'Click All Tasks.', el: function () { return navBtn('All Tasks'); }, hit: true, wait: 400, skipIf: function () { return !navBtn('All Tasks'); } },
     { title: 'Search', body: 'Type a few letters of a title, a note or a contact name. Small typos still find the task.', el: function () { return first('input[aria-label="Search tasks"]'); }, skipIf: function () { return !first('input[aria-label="Search tasks"]'); } },
     { title: 'Filters', body: 'Narrow the list by where a task came from or who owns it.', el: function () { return first('select[aria-label="Source filter"]') || first('select[aria-label="Owner filter"]'); }, skipIf: function () { return !(first('select[aria-label="Source filter"]') || first('select[aria-label="Owner filter"]')); } },
     { title: 'A Task', body: 'Each row is one task. Select a row to open its details: change the status, add subtasks and add notes.', hint: 'Click a task.', el: taskRow, hit: true, wait: 450, skipIf: function () { return !taskRow(); } },
