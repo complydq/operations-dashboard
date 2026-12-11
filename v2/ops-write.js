@@ -1,4 +1,4 @@
-// Write back model for the Operations Dashboard (v01.00.34: tasks, notes, contacts, deals, appointments). Plain functions, no page or database code.
+// Write back model for the Operations Dashboard (v01.00.35: tasks, notes, contacts with in place editing, opportunities). Plain functions, no page or database code.
 // The page collects edits as a draft, shows a summary window, and turns the confirmed draft into queue items for the sync script.
 (function (root) {
   var FIELD_LABEL = { title: 'Title', desc: 'Description', due: 'Due Date', status: 'Status' };
@@ -124,6 +124,12 @@
     var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
       .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
     return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute;
+  }
+  // Adds minutes to a 'YYYY-MM-DDTHH:mm' wall clock text. Plain arithmetic on the text, no zone needed.
+  function addMinutes(local, mins) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(local || '')); if (!m) return '';
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5] + Number(mins || 0)));
+    return d.toISOString().slice(0, 16);
   }
   function whenText(iso, zone) {
     var l = isoToLocal(iso, zone); if (!l) return 'No time set';
@@ -258,7 +264,184 @@
   // Short text for a user id from a refs object.
   function userName(refs, id) { var u = ((refs && refs.users) || []).filter(function (x) { return x.id === id; })[0]; return u ? u.name : (id || ''); }
 
-  var api = { zoneLabel: zoneLabel, tagList: tagList, zonedToIso: zonedToIso, isoToLocal: isoToLocal, whenText: whenText, contactChanges: contactChanges, contactHasChanges: contactHasChanges, validateContact: validateContact, contactRows: contactRows, contactItems: contactItems, dealChanges: dealChanges, validateDeal: validateDeal, dealRows: dealRows, dealItems: dealItems, stageNames: stageNames, validateAppt: validateAppt, apptChanges: apptChanges, apptRows: apptRows, apptUpdateItem: apptUpdateItem, apptCancelItem: apptCancelItem, apptCreateItem: apptCreateItem, apptCreateRows: apptCreateRows, apptCancelRows: apptCancelRows, userName: userName, DEAL_STATUS: DEAL_STATUS, dueText: dueText, taskChanges: taskChanges, validateTask: validateTask, taskRows: taskRows, taskItems: taskItems, createItem: createItem, createRows: createRows, validateCreate: validateCreate, noteItem: noteItem, noteRows: noteRows, validateNote: validateNote, accountLabel: accountLabel, stateLine: stateLine };
+
+  // ---- Contact record in place editing (v01.00.35) ----
+  // Fields of the contact record, grouped like GoHighLevel: Contact, General Info, Additional Info, then other folders.
+  var STD_FIELDS = [
+    { key: 'firstName', label: 'First name', section: 'Contact', type: 'TEXT' },
+    { key: 'lastName', label: 'Last name', section: 'Contact', type: 'TEXT' },
+    { key: 'email', label: 'Email', section: 'Contact', type: 'EMAIL' },
+    { key: 'phone', label: 'Phone', section: 'Contact', type: 'PHONE' },
+    { key: 'source', label: 'Contact source', section: 'Contact', type: 'TEXT' },
+    { key: 'company', label: 'Business name', section: 'General Info', type: 'TEXT' },
+    { key: 'address1', label: 'Street address', section: 'General Info', type: 'TEXT' },
+    { key: 'city', label: 'City', section: 'General Info', type: 'TEXT' },
+    { key: 'country', label: 'Country', section: 'General Info', type: 'TEXT' },
+    { key: 'state', label: 'State', section: 'General Info', type: 'TEXT' },
+    { key: 'postalCode', label: 'Postal code', section: 'General Info', type: 'TEXT' },
+    { key: 'website', label: 'Website', section: 'General Info', type: 'TEXT' },
+    { key: 'timezone', label: 'Time zone', section: 'General Info', type: 'TEXT' }
+  ];
+  var SECTION_ORDER = ['Contact', 'General Info', 'Additional Info'];
+  var INPUT_OF = { TEXT: 'text', EMAIL: 'text', PHONE: 'text', LARGE_TEXT: 'area', NUMERICAL: 'text', MONETORY: 'text', DATE: 'date', SINGLE_OPTIONS: 'select', RADIO: 'select', CHECKBOX: 'multi', MULTIPLE_OPTIONS: 'multi' };
+
+  function listText(v) { return Array.isArray(v) ? v.map(String).join(', ') : (v == null ? '' : String(v)); }
+  function stdValue(con, key) {
+    var raw = con.raw || {};
+    if (key === 'firstName' || key === 'lastName') {
+      var f = con.firstName || '', l = con.lastName || '';
+      if (!f && !l && con.name) { var p = String(con.name).trim().split(/\s+/); f = p.shift() || ''; l = p.join(' '); }
+      return key === 'firstName' ? f : l;
+    }
+    if (key === 'company') return con.company || raw.companyName || '';
+    if (key === 'email' || key === 'phone' || key === 'source') return con[key] || raw[key] || '';
+    return raw[key] || '';
+  }
+  // Sections with their fields. defs are the custom field definitions of the contact's account (may be empty).
+  function recordSections(con, defs) {
+    var cfVal = {}; (con.customFields || []).forEach(function (x) { if (x && x.id) cfVal[x.id] = x.value; });
+    var by = {}, order = [];
+    function sec(name) { if (!by[name]) { by[name] = []; order.push(name); } return by[name]; }
+    SECTION_ORDER.forEach(function (n) { sec(n); });
+    STD_FIELDS.forEach(function (f) { sec(f.section).push({ key: 'std.' + f.key, label: f.label, type: f.type, input: INPUT_OF[f.type], options: [], value: stdValue(con, f.key), editable: true }); });
+    (defs || []).slice().sort(function (a, b) { return (a.pos || 0) - (b.pos || 0); }).forEach(function (d) {
+      var input = INPUT_OF[d.type];
+      sec(d.group || 'Additional Info').push({ key: 'cf.' + d.id, label: d.name, type: d.type, input: input || 'view', options: d.options || [], value: cfVal[d.id] === undefined ? '' : cfVal[d.id], editable: !!input });
+    });
+    return order.map(function (n) { return { name: n, fields: by[n] }; }).filter(function (x) { return x.fields.length; });
+  }
+  function fieldShown(f, v) { var t = listText(v); return t === '' ? '--' : t; }
+
+  function validateRecordValue(f, v) {
+    var t = String(Array.isArray(v) ? v.join(',') : v == null ? '' : v).trim();
+    if (!t) return '';
+    if (f.type === 'EMAIL' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return 'Enter a full email address in ' + f.label + ', such as name@company.com.';
+    if (f.type === 'PHONE' && !/^[+()\-.\s\d]{7,25}$/.test(t)) return 'Enter ' + f.label + ' with digits and + ( ) - only.';
+    if ((f.type === 'NUMERICAL' || f.type === 'MONETORY') && !isFinite(Number(t))) return 'Enter ' + f.label + ' as a number.';
+    if (f.type === 'DATE' && !/^\d{4}-\d{2}-\d{2}$/.test(t)) return 'Enter ' + f.label + ' as a full date.';
+    if (f.key === 'std.website' && /\s/.test(t)) return 'Enter ' + f.label + ' without spaces.';
+    return '';
+  }
+  function sameValue(a, b) { return listText(a).trim() === listText(b).trim(); }
+
+  // draft: { vals: { key: value }, tagsText, assignedTo }. base: { tags, assignedTo }.
+  function recordChanges(sections, draft, base) {
+    var out = { std: {}, cf: [], add: [], remove: [], rows: [], errors: [] }, vals = (draft && draft.vals) || {};
+    sections.forEach(function (s) { s.fields.forEach(function (f) {
+      if (!Object.prototype.hasOwnProperty.call(vals, f.key) || !f.editable || sameValue(vals[f.key], f.value)) return;
+      var bad = validateRecordValue(f, vals[f.key]); if (bad) out.errors.push(bad);
+      if (f.key.indexOf('std.') === 0) out.std[f.key.slice(4)] = String(vals[f.key] == null ? '' : vals[f.key]).trim();
+      else {
+        var v = vals[f.key];
+        if (f.type === 'NUMERICAL' || f.type === 'MONETORY') v = String(v).trim() === '' ? '' : Number(v);
+        out.cf.push({ id: f.key.slice(3), value: v });
+      }
+      out.rows.push({ field: f.label, from: fieldShown(f, f.value), to: fieldShown(f, vals[f.key]) });
+    }); });
+    if (draft && draft.assignedTo !== undefined && String(draft.assignedTo) !== String(base.assignedTo || '')) {
+      out.std.assignedTo = String(draft.assignedTo); out.ownerChanged = true;
+    }
+    if (draft && draft.tagsText !== undefined) {
+      var oldT = (base.tags || []).map(String), newT = tagList(draft.tagsText), low = function (a) { return a.map(function (x) { return x.toLowerCase(); }); };
+      out.add = newT.filter(function (t) { return low(oldT).indexOf(t.toLowerCase()) < 0; });
+      out.remove = oldT.filter(function (t) { return low(newT).indexOf(t.toLowerCase()) < 0; });
+    }
+    if (out.std.firstName === '' && (out.std.lastName === '' || (!Object.prototype.hasOwnProperty.call(out.std, 'lastName') && !stdLast(sections)))) out.errors.push('The contact needs a first or last name.');
+    if (out.std.lastName === '' && !Object.prototype.hasOwnProperty.call(out.std, 'firstName') && !stdFirst(sections)) out.errors.push('The contact needs a first or last name.');
+    return out;
+  }
+  function stdFirst(sections) { return stdOf(sections, 'std.firstName'); }
+  function stdLast(sections) { return stdOf(sections, 'std.lastName'); }
+  function stdOf(sections, key) { var v = ''; sections.forEach(function (s) { s.fields.forEach(function (f) { if (f.key === key) v = f.value; }); }); return v; }
+  function recordHasChanges(ch) { return !!(Object.keys(ch.std).length || ch.cf.length || ch.add.length || ch.remove.length); }
+  function recordRows(ch, ownerRow) {
+    var rows = ch.rows.slice();
+    if (ch.ownerChanged && ownerRow) rows.push(ownerRow);
+    if (ch.add.length) rows.push({ field: 'Tags Added', from: '', to: ch.add.join(', ') });
+    if (ch.remove.length) rows.push({ field: 'Tags Removed', from: '', to: ch.remove.join(', ') });
+    return rows;
+  }
+  function recordItems(contact, ch) {
+    var items = [], base = { account: contact.account, contactId: contact.id, taskId: '' };
+    var payload = Object.assign({}, ch.std);
+    if (ch.cf.length) payload.customFields = ch.cf;
+    if (Object.keys(payload).length) items.push(Object.assign({ type: 'contact.update', payload: payload }, base));
+    if (ch.add.length || ch.remove.length) items.push(Object.assign({ type: 'contact.tags', payload: { add: ch.add, remove: ch.remove } }, base));
+    return items;
+  }
+  // Contacts the jump box offers: matches on name, company, email, or phone, newest first, up to the limit.
+  function jumpMatches(people, text, match, limit) {
+    var q = String(text || '').trim(); if (!q) return [];
+    return people.filter(function (c) { return match([c.name, c.company, c.email, c.phone].join(' '), q); }).slice(0, limit || 8);
+  }
+
+
+  // ---- Activity pane (v01.00.35) ----
+  function ms(v) { if (typeof v === 'number') return v; var t = Date.parse(v || ''); return isFinite(t) ? t : 0; }
+  function plainNote(h) {
+    var raw = String(h || ''); if (!/<[a-z!\/][^>]*>|&[a-z#0-9]+;/i.test(raw)) return raw.trim();
+    return raw.replace(/<\s*br\s*\/?>/gi, '\n').replace(/<\/(p|div|h[1-6]|tr)>/gi, '\n').replace(/<li[^>]*>/gi, '• ').replace(/<\/li>/gi, '\n').replace(/<[^>]+>/g, '')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  var STATUS_TEXT = { open: 'Open', won: 'Won', lost: 'Lost', abandoned: 'Abandoned' };
+  function cap(x) { x = String(x || ''); return x ? x.charAt(0).toUpperCase() + x.slice(1) : ''; }
+  // Events the dashboard can prove: the contact, its notes, its opportunities, and its appointments. Each has a time, a title, who did it, and a detail.
+  function activityEvents(con, deals, appts, zone) {
+    var out = [];
+    var add = function (kind, title, by, at, detail, hl) { if (at) out.push({ kind: kind, title: title, by: by || 'GoHighLevel', at: at, detail: detail || '', hl: !!hl }); };
+    add('contact', 'Contact created', 'GoHighLevel', ms(con.dateAdded), con.name || '');
+    (con.notes || []).forEach(function (n) {
+      var local = n && n.local, at = local ? ms(n.createdAt) : ms(typeof n === 'string' ? 0 : (n.dateAdded || n.createdAt || n.updatedAt || n.dateUpdated));
+      add('notes', 'Note added', local ? (n.by || 'Someone') : 'GoHighLevel', at, plainNote(typeof n === 'string' ? n : (n.body || n.note || n.text || '')) + (local ? '\n(Saved in the dashboard only.)' : ''), true);
+    });
+    (deals || []).forEach(function (d) {
+      var where = [d.pipelineName, d.stage].filter(Boolean).join(' > ');
+      add('opps', 'Opportunity created', 'GoHighLevel', ms(d.createdAt), (d.name || 'Opportunity') + (where ? '\n' + where : ''));
+      var cr = ms(d.createdAt), up = ms(d.updatedAt);
+      if (up && up - cr > 60000) add('opps', 'Opportunity updated', 'GoHighLevel', up, (d.name || 'Opportunity') + '\nStatus: ' + (STATUS_TEXT[d.status] || d.status || '--') + (where ? '\n' + where : '') + '\nValue: $' + Number(d.value || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }));
+    });
+    (appts || []).forEach(function (a) {
+      var when = whenText(a.start, zone), cr = ms(a.createdAt), up = ms(a.updatedAt);
+      add('appts', 'Appointment booked', 'GoHighLevel', cr, (a.title || 'Appointment') + '\n' + when + (a.calendar ? '\n' + a.calendar : ''));
+      if (up && up - cr > 60000 && a.status) add('appts', 'Appointment status changed to ' + cap(a.status), 'GoHighLevel', up, (a.title || 'Appointment') + '\n' + when);
+    });
+    return out;
+  }
+  var KIND_LABEL = { all: 'All', notes: 'Notes', opps: 'Opportunities', appts: 'Appointments', contact: 'Contact' };
+  var DUR_DAYS = { today: 0, '7': 7, '30': 30 };
+  function dayKey(at, zone) { return new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(at)); }
+  function dayLabel(at, now, zone) {
+    var k = dayKey(at, zone), n = dayKey(now, zone);
+    var num = function (x) { return Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10)); };
+    var diff = Math.round((num(n) - num(k)) / 86400000);
+    return diff <= 0 ? 'Today' : diff === 1 ? 'Yesterday' : dueText(k);
+  }
+  function relTime(at, now) {
+    var d = Math.max(0, now - at), m = Math.floor(d / 60000);
+    if (m < 1) return 'Just now';
+    if (m < 60) return m + (m === 1 ? ' minute ago' : ' minutes ago');
+    var h = Math.floor(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+    var dd = Math.floor(h / 24); if (dd < 30) return dd + (dd === 1 ? ' day ago' : ' days ago');
+    var mo = Math.floor(dd / 30); if (mo < 12) return mo + (mo === 1 ? ' month ago' : ' months ago');
+    var y = Math.floor(dd / 365); return y + (y === 1 ? ' year ago' : ' years ago');
+  }
+  // Filters: dur (any, today, 7, 30), kind (all or a kind), user (all or a name). Newest first unless asc.
+  function activityFilter(events, f, now, zone) {
+    var list = events.filter(function (e) {
+      if (f.kind && f.kind !== 'all' && e.kind !== f.kind) return false;
+      if (f.user && f.user !== 'all' && e.by !== f.user) return false;
+      if (f.dur && f.dur !== 'any') {
+        var days = DUR_DAYS[f.dur];
+        if (days === 0) { if (dayKey(e.at, zone) !== dayKey(now, zone)) return false; } else if (now - e.at > days * 86400000) return false;
+      }
+      return true;
+    });
+    list.sort(function (a, b) { return f.asc ? a.at - b.at : b.at - a.at; });
+    return list;
+  }
+  function activityUsers(events) { var seen = {}, out = []; events.forEach(function (e) { if (!seen[e.by]) { seen[e.by] = true; out.push(e.by); } }); return out.sort(); }
+
+  var api = { activityEvents: activityEvents, activityFilter: activityFilter, activityUsers: activityUsers, relTime: relTime, dayLabel: dayLabel, plainNote: plainNote, KIND_LABEL: KIND_LABEL, recordSections: recordSections, recordChanges: recordChanges, recordHasChanges: recordHasChanges, recordRows: recordRows, recordItems: recordItems, fieldShown: fieldShown, listText: listText, validateRecordValue: validateRecordValue, jumpMatches: jumpMatches, STD_FIELDS: STD_FIELDS, addMinutes: addMinutes, zoneLabel: zoneLabel, tagList: tagList, zonedToIso: zonedToIso, isoToLocal: isoToLocal, whenText: whenText, contactChanges: contactChanges, contactHasChanges: contactHasChanges, validateContact: validateContact, contactRows: contactRows, contactItems: contactItems, dealChanges: dealChanges, validateDeal: validateDeal, dealRows: dealRows, dealItems: dealItems, stageNames: stageNames, validateAppt: validateAppt, apptChanges: apptChanges, apptRows: apptRows, apptUpdateItem: apptUpdateItem, apptCancelItem: apptCancelItem, apptCreateItem: apptCreateItem, apptCreateRows: apptCreateRows, apptCancelRows: apptCancelRows, userName: userName, DEAL_STATUS: DEAL_STATUS, dueText: dueText, taskChanges: taskChanges, validateTask: validateTask, taskRows: taskRows, taskItems: taskItems, createItem: createItem, createRows: createRows, validateCreate: validateCreate, noteItem: noteItem, noteRows: noteRows, validateNote: validateNote, accountLabel: accountLabel, stateLine: stateLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.OpsWrite = api;
 })(typeof window !== 'undefined' ? window : globalThis);

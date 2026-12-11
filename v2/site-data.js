@@ -189,7 +189,7 @@ function loadContacts() {
     const names = full_(a) ? ['OSAGE', 'COMPLYDQ', 'MAGIS'] : a.contactAccounts;
     Promise.all(names.map((n) => getDoc(doc(db, 'dashboardState', 'ghlRefs_' + n)).then((x) => [n, x.exists() ? clean(x.data()) : null], () => [n, null]))).then((rows) => {
       countDocs(rows.length);
-      const refs = {}; rows.forEach((r) => { if (r[1]) refs[r[0]] = { users: r[1].users || [], pipelines: r[1].pipelines || [], calendars: r[1].calendars || [] }; });
+      const refs = {}; rows.forEach((r) => { if (r[1]) refs[r[0]] = { users: r[1].users || [], pipelines: r[1].pipelines || [], customFields: r[1].customFields || [] }; });
       push({ refs });
     });
   }
