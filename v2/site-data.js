@@ -24,7 +24,9 @@ const push = (patch) => { current = Object.assign({}, current, patch); window.Op
 let who = '';
 let queueStops = {};
 let session = null; // The signed in person's access and helpers, kept for the lazy contact listeners.
-let stopAppts = null, apptsBase = [];
+let stopAppts = null, apptsBase = [], stopTaskLists = null;
+let mergeTasksNow = () => {};
+let chunkTasks = [], docTasks = [], detailTasks = {}, stopTaskDetail = null, stopContactDetail = null, detailBy = {}, detailId = '';
 let contactsState = 'idle'; // idle, loading, ready
 
 // ---- Usage counting (v01.00.31). Counts only opens, records loaded, actions, and last seen. Never page names or content. ----
@@ -104,13 +106,30 @@ function toTask(d) {
   );
 }
 
+// v01.00.37: the page reads the list documents (a few documents that hold many records) instead of every record. One listener per query.
+// build maps nothing: each document holds items { id: record }, and the rows are the items of all documents, once for each id.
+function listenChunks(queries, onAll, onErr) {
+  const parts = queries.map(() => []);
+  const stops = queries.map((q, i) => onSnapshot(q, (snap) => {
+    parts[i] = snap.docs;
+    countDocs(snap.metadata.fromCache ? 0 : snap.docChanges().length);
+    const seen = {}, rows = [];
+    [].concat(...parts).forEach((d) => {
+      const it = d.data().items || {};
+      Object.keys(it).forEach((id) => { if (!seen[id]) { seen[id] = 1; rows.push(Object.assign({}, clean(it[id]), { id })); } });
+    });
+    onAll(rows);
+  }, onErr));
+  return () => stops.forEach((s) => s());
+}
+
 // Runs one listener per query and merges their documents by id. Firestore refuses a read that could return
 // records the rules do not permit, so people with limited access listen with filters (one per owner or business).
 function listenMerged(queries, build, onAll, onErr) {
   const parts = queries.map(() => []);
   const stops = queries.map((q, i) => onSnapshot(q, (snap) => {
     parts[i] = snap.docs;
-    countDocs(snap.docChanges().length);
+    countDocs(snap.metadata.fromCache ? 0 : snap.docChanges().length);
     const seen = {};
     const docs = [].concat(...parts).filter((d) => (seen[d.id] ? false : (seen[d.id] = true)));
     onAll(docs.map(build));
@@ -124,12 +143,31 @@ export function startData(email, access) {
   const a = access || { role: 'user', pages: [], businesses: [], taskScope: 'assigned', contactAccounts: [], ownerName: '' };
   const full = a.role === 'admin' || a.pages.indexOf('allTasks') >= 0;
   const has = (k) => a.pages.indexOf(k) >= 0;
-  const taskQueries = full ? [collection(db, 'tasks')] : [query(collection(db, 'tasks'), where('owner', '==', a.ownerName || '-'))]
-    .concat(a.taskScope === 'business' ? a.businesses.map((b) => query(collection(db, 'tasks'), where('biz', '==', b))) : []);
+  // v01.00.37: a person with full access or the business scope reads the task list documents (about 3 for each account) plus the
+  // Dashboard tasks. A person limited to their own tasks reads those tasks directly, as before.
+  const useLists = full || a.taskScope === 'business';
+  const ownerQ = query(collection(db, 'tasks'), where('owner', '==', a.ownerName || '-'));
   const pushTasks = () => push({ tasks: applyOverlays(baseTasks, overlays).sort((x, y) => String(y.id).localeCompare(String(x.id))), error: '' });
-  stop = listenMerged(taskQueries, toTask,
-    (list) => { baseTasks = list; pushTasks(); },
-    () => { baseTasks = []; push({ tasks: [], error: 'Tasks could not load. Check your connection and reload.' }); });
+  const mergeTasks = () => {
+    const by = {};
+    chunkTasks.forEach((t) => { by[t.id] = t; });
+    docTasks.forEach((t) => { by[t.id] = t; });
+    Object.keys(detailTasks).forEach((id) => { if (by[id]) by[id] = Object.assign({}, by[id], detailTasks[id]); });
+    baseTasks = Object.keys(by).map((id) => by[id]);
+    pushTasks();
+  };
+  mergeTasksNow = mergeTasks;
+  const docQueries = useLists
+    ? (full ? [query(collection(db, 'tasks'), where('src', '==', 'Dashboard'))]
+      : [ownerQ].concat(a.businesses.map((b) => query(collection(db, 'tasks'), where('src', '==', 'Dashboard'), where('biz', '==', b)))))
+    : [ownerQ];
+  stop = listenMerged(docQueries, toTask, (list) => { docTasks = list; mergeTasks(); },
+    () => { docTasks = []; chunkTasks = []; baseTasks = []; push({ tasks: [], error: 'Tasks could not load. Check your connection and reload.' }); });
+  if (useLists) {
+    const listQueries = full ? [collection(db, 'taskList')] : a.businesses.map((b) => query(collection(db, 'taskList'), where('biz', '==', b)));
+    stopTaskLists = listenChunks(listQueries, (rows) => { chunkTasks = rows.map((r) => Object.assign({ desc: '', cid: '', sync: 'Saved', notes: [], subs: [] }, r)); mergeTasks(); },
+      () => { chunkTasks = []; mergeTasks(); push({ error: 'Tasks could not load. Check your connection and reload.' }); });
+  }
   // Saved dashboard edits to GHL tasks. People with limited access listen with the same filters as the tasks.
   const ovQueries = full ? [collection(db, 'taskOverlays')] : [query(collection(db, 'taskOverlays'), where('owner', '==', a.ownerName || '-'))]
     .concat(a.taskScope === 'business' ? a.businesses.map((b) => query(collection(db, 'taskOverlays'), where('biz', '==', b))) : []);
@@ -151,13 +189,13 @@ export function startData(email, access) {
   }, () => push({ settings: null }));
   if (has('changeLog')) {
     stopLog = onSnapshot(query(collection(db, 'activity'), orderBy('at', 'desc'), limit(500)), (snap) => {
-      countDocs(snap.docChanges().length);
+      countDocs(snap.metadata.fromCache ? 0 : snap.docChanges().length);
       push({ log: snap.docs.map((x) => { const v = x.data(); return { text: v.text, id: v.taskId || '', aid: x.id, mine: v.by === who, at: v.at && v.at.toMillis ? v.at.toMillis() : Date.now() }; }) });
     }, () => push({ log: [] }));
   }
   if (a.role === 'admin' && window.OpsAccessAdmin) {
     stopAccess = onSnapshot(collection(db, 'userAccess'), (snap) => {
-      countDocs(snap.docChanges().length);
+      countDocs(snap.metadata.fromCache ? 0 : snap.docChanges().length);
       window.OpsAccessAdmin.emit(snap.docs.map((d) => Object.assign({ email: d.id }, clean(d.data()))).sort((x, y) => x.email.localeCompare(y.email)));
     }, () => window.OpsAccessAdmin.emit([]));
   }
@@ -171,20 +209,17 @@ function loadContacts() {
   if (!(has('contacts') || has('deals'))) return;
   contactsState = 'loading';
   push({ contactsState });
-  const pushPeople = () => push({ people: applyNotes(basePeople, notesBy), contactsState });
-  stopContacts = listenMerged(acctQueries('contacts'), (d) => Object.assign({ id: d.id, name: '', company: '', email: '', phone: '', account: '', tags: [] }, clean(d.data()), { id: d.id }),
-    (people) => { basePeople = people; contactsState = 'ready'; pushPeople(); }, () => { basePeople = []; contactsState = 'ready'; push({ people: [], contactsState, error: 'Contacts could not load. Check your connection and reload.' }); });
+  const pushPeople = () => push({ people: applyNotes(basePeople.map((c) => (detailBy[c.id] ? Object.assign({}, c, detailBy[c.id], { hasDetail: true }) : c)), notesBy), contactsState });
+  stopContacts = listenChunks(acctQueries('contactList'),
+    (rows) => { basePeople = rows.map((r) => Object.assign({ name: '', company: '', email: '', phone: '', account: '', tags: [] }, r)); contactsState = 'ready'; pushPeople(); },
+    () => { basePeople = []; contactsState = 'ready'; push({ people: [], contactsState, error: 'Contacts could not load. Check your connection and reload.' }); });
   // Notes added in the dashboard. GHL never receives these notes.
   if (has('contacts')) {
     stopNotes = listenMerged(acctQueries('contactNotes'), (d) => { const v = clean(Object.assign({}, d.data(), { at: null })); const at = d.data().at && d.data().at.toMillis ? d.data().at.toMillis() : Date.now(); return { id: d.id, contactId: v.contactId, body: v.text, by: v.by, createdAt: at, local: true }; },
       (list) => { notesBy = {}; list.forEach((n) => { (notesBy[n.contactId] = notesBy[n.contactId] || []).push(n); }); pushPeople(); },
       () => { notesBy = {}; pushPeople(); push({ error: 'Saved contact notes could not load. Reload and try again.' }); });
   }
-  // Appointments (v01.00.34) and the reference lists the bridge writes (users, pipelines, calendars) for the edit forms.
-  if (has('contacts')) {
-    stopAppts = listenMerged(acctQueries('appointments'), (d) => Object.assign({ id: d.id, title: '', start: '', end: '', contactId: '', status: '', calendar: '', account: '' }, clean(d.data()), { id: d.id }),
-      (appts) => { apptsBase = appts; push({ appts }); }, () => push({ appts: [] }));
-  }
+  // Appointments load for the open contact only (loadContactDetail).
   if (has('contacts') || has('deals')) {
     const names = full_(a) ? ['OSAGE', 'COMPLYDQ', 'MAGIS'] : a.contactAccounts;
     Promise.all(names.map((n) => getDoc(doc(db, 'dashboardState', 'ghlRefs_' + n)).then((x) => [n, x.exists() ? clean(x.data()) : null], () => [n, null]))).then((rows) => {
@@ -194,9 +229,45 @@ function loadContacts() {
     });
   }
   if (has('deals')) {
-    stopDeals = listenMerged(acctQueries('deals'), (d) => Object.assign({ id: d.id, name: '', account: '', stage: '', status: 'open', value: 0 }, clean(d.data()), { id: d.id }),
-      (deals) => push({ deals }), () => push({ deals: [], error: 'Deals could not load. Check your connection and reload.' }));
+    stopDeals = listenChunks(acctQueries('dealList'),
+      (rows) => push({ deals: rows.map((r) => Object.assign({ name: '', account: '', stage: '', status: 'open', value: 0 }, r)) }), () => push({ deals: [], error: 'Opportunities could not load. Check your connection and reload.' }));
   }
+}
+
+// One full contact record (notes, custom fields, address) and its appointments, read when the record opens. Stops when it closes.
+function loadContactDetail(id) {
+  if (stopContactDetail) { stopContactDetail(); stopContactDetail = null; }
+  if (stopAppts) { stopAppts(); stopAppts = null; }
+  const had = detailId; detailId = id || '';
+  if (had && had !== detailId) { delete detailBy[had]; }
+  if (!id || !session) { apptsBase = []; push({ appts: [] }); if (had) push({ people: applyNotes(basePeople, notesBy) }); return; }
+  const base = basePeople.find((c) => c.id === id), account = base ? base.account : '';
+  const refresh = () => push({ people: applyNotes(basePeople.map((c) => (detailBy[c.id] ? Object.assign({}, c, detailBy[c.id], { hasDetail: true }) : c)), notesBy), contactsState });
+  stopContactDetail = onSnapshot(doc(db, 'contacts', id), (snap) => {
+    countDocs(snap.metadata.fromCache ? 0 : 1);
+    if (snap.exists()) { detailBy[id] = clean(snap.data()); detailBy[id].id = id; }
+    refresh();
+  }, () => { refresh(); });
+  if (session.has('contacts')) {
+    const qs = [where('contactId', '==', id)].concat(account ? [where('account', '==', account)] : []);
+    stopAppts = onSnapshot(query(collection(db, 'appointments'), ...qs), (snap) => {
+      countDocs(snap.metadata.fromCache ? 0 : snap.docChanges().length);
+      apptsBase = snap.docs.map((d) => Object.assign({ id: d.id, title: '', start: '', end: '', contactId: '', status: '', calendar: '', account: '' }, clean(d.data()), { id: d.id }));
+      push({ appts: apptsBase });
+    }, () => push({ appts: [] }));
+  }
+}
+// The full task (the whole description and the sync state) for the open task. Only people who read the task lists need it.
+function loadTaskDetail(id) {
+  if (stopTaskDetail) { stopTaskDetail(); stopTaskDetail = null; }
+  const had = Object.keys(detailTasks);
+  detailTasks = {};
+  if (!id || !session || !stopTaskLists || !chunkTasks.some((t) => t.id === id)) { if (had.length) mergeTasksNow(); return; }
+  stopTaskDetail = onSnapshot(doc(db, 'tasks', id), (snap) => {
+    countDocs(snap.metadata.fromCache ? 0 : 1);
+    if (snap.exists()) detailTasks = { [id]: Object.assign({ desc: '', cid: '', sync: 'Saved', notes: [], subs: [] }, clean(Object.assign({}, snap.data(), { createdAt: null, updatedAt: null })), { id }) };
+    mergeTasksNow();
+  }, () => {});
 }
 
 // ---- Write back (v01.00.33) ----
@@ -239,10 +310,11 @@ function saveQueueSpeed(m) {
 }
 
 export function stopData(keepState) {
-  [stop, stopSettings, stopLog, stopContacts, stopDeals, stopAccess, stopOverlays, stopNotes, stopAppts].forEach((s) => { if (s) s(); });
+  [stop, stopSettings, stopLog, stopContacts, stopDeals, stopAccess, stopOverlays, stopNotes, stopAppts, stopTaskLists, stopTaskDetail, stopContactDetail].forEach((s) => { if (s) s(); });
   Object.keys(queueStops).forEach((k) => { try { queueStops[k](); } catch (e) { /* closed */ } });
   queueStops = {};
-  stop = stopSettings = stopLog = stopContacts = stopDeals = stopAccess = stopOverlays = stopNotes = stopAppts = null; apptsBase = [];
+  stop = stopSettings = stopLog = stopContacts = stopDeals = stopAccess = stopOverlays = stopNotes = stopAppts = stopTaskLists = stopTaskDetail = stopContactDetail = null; apptsBase = [];
+  chunkTasks = []; docTasks = []; detailTasks = {}; detailBy = {}; detailId = ''; mergeTasksNow = () => {};
   baseTasks = []; overlays = {}; basePeople = []; notesBy = {};
   if (!keepState) { stopUsage(); session = null; contactsState = 'idle'; push({ tasks: [], settings: null, log: [], people: [], deals: [], appts: [], refs: {}, prefs: null, prefsLoaded: false, contactsState: 'idle', queue: {}, writeCfg: null, error: '' }); }
 }
@@ -280,6 +352,8 @@ window.OpsData.setImpl({
     contactId: con.id, account: con.account || '', text: String(text), by: window.OpsAuth.first(), byEmail: who, at: serverTimestamp()
   }); },
   loadContacts: () => loadContacts(),
+  loadContactDetail: (id) => loadContactDetail(id),
+  loadTaskDetail: (id) => loadTaskDetail(id),
   queueChange: (item) => queueChange(item),
   saveQueueSpeed: (m) => saveQueueSpeed(m),
   reloadWriteState: () => loadWriteState(),
