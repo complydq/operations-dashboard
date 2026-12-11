@@ -1,5 +1,6 @@
 // Live task data for the page. Reads and writes Firestore. Starts only after an approved sign in.
 // v01.00.31: counts usage per person per Pacific day (usageUser), loads contacts only when the page asks, and reads usage for the Usage tab.
+// v01.00.32: the Usage tab reads a just saved last seen time as an estimate.
 import { collection, doc, onSnapshot, getDoc, getDocs, getCountFromServer, setDoc, updateDoc, serverTimestamp, increment, documentId, query, orderBy, limit, where }
   from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import { db } from './auth-gate.js';
@@ -77,8 +78,10 @@ async function loadUsage(from, to) {
   countDocs(u.size + d.size + 1);
   const ms = (v) => (v && v.toMillis ? v.toMillis() : 0);
   const st = s.exists() ? s.data() : null;
+  // A write that the server has not confirmed yet reads its server time as an estimate (not as empty), and the last seen time falls back to updatedAt.
+  const est = { serverTimestamps: 'estimate' };
   return {
-    users: u.docs.map((x) => { const v = x.data(); return { day: v.day, email: v.email, name: v.name || '', opens: v.opens || 0, docsLoaded: v.docsLoaded || 0, actions: v.actions || 0, lastSeen: ms(v.lastSeen) }; }),
+    users: u.docs.map((x) => { const v = x.data(est); return { day: v.day, email: v.email, name: v.name || '', opens: v.opens || 0, docsLoaded: v.docsLoaded || 0, actions: v.actions || 0, lastSeen: ms(v.lastSeen) || ms(v.updatedAt) }; }),
     daily: d.docs.map((x) => { const v = x.data(); return { day: x.id, bridgeReads: typeof v.bridgeReads === 'number' ? v.bridgeReads : null, bridgeWrites: typeof v.bridgeWrites === 'number' ? v.bridgeWrites : null }; }),
     status: st ? { lastRunAt: ms(st.lastRunAt), lastOkAt: ms(st.lastOkAt), error: typeof st.error === 'string' ? st.error : '', fsReads: typeof st.fsReads === 'number' ? st.fsReads : null, fsWrites: typeof st.fsWrites === 'number' ? st.fsWrites : null } : null,
     counts: { tasks, contacts, deals, log }
