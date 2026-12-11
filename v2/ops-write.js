@@ -308,7 +308,9 @@
       var input = INPUT_OF[d.type];
       sec(d.group || 'Additional Info').push({ key: 'cf.' + d.id, label: d.name, type: d.type, input: input || 'view', options: d.options || [], value: cfVal[d.id] === undefined ? '' : cfVal[d.id], editable: !!input });
     });
-    return order.map(function (n) { return { name: n, fields: by[n] }; }).filter(function (x) { return x.fields.length; });
+    // The three GoHighLevel sections come first. Other folders follow by name, and Archive goes last.
+    var rest = order.filter(function (n) { return SECTION_ORDER.indexOf(n) < 0; }).sort(function (a, b) { return a === 'Archive' ? 1 : b === 'Archive' ? -1 : a.localeCompare(b); });
+    return SECTION_ORDER.concat(rest).map(function (n) { return { name: n, fields: by[n] || [], core: SECTION_ORDER.indexOf(n) >= 0 }; }).filter(function (x) { return x.fields.length; });
   }
   function fieldShown(f, v) { var t = listText(v); return t === '' ? '--' : t; }
 
