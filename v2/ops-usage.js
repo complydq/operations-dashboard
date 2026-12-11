@@ -1,4 +1,4 @@
-// Usage tab model for the Operations Dashboard (v01.00.31). Plain functions, no page or database code.
+// Usage tab model for the Operations Dashboard (v01.00.31). v01.00.33: the By person table and the Person list include every enabled person from the roster. Plain functions, no page or database code.
 // The page calls OpsUsage.build(...) and shows the result. Days are Pacific dates (YYYY-MM-DD).
 (function (root) {
   var FREE_READS = 50000, FREE_WRITES = 20000, MAX_DAYS = 90, HEALTH_MS = 15 * 60 * 1000;
@@ -99,6 +99,11 @@
       b.opens += u.opens; b.docs += u.docsLoaded; b.actions += u.actions; b.last = Math.max(b.last, u.lastSeen || 0);
       var pp = people[u.email] = people[u.email] || { email: u.email, name: u.name || u.email.split('@')[0], lastDay: '' };
       if (u.day >= pp.lastDay) { pp.lastDay = u.day; pp.name = u.name || pp.name; }
+    });
+    // The roster (copied by the sync script from the access records) lists every enabled person, so a person with no visit shows with zeros.
+    (data.roster || []).forEach(function (x) {
+      if (x.enabled && x.email && !people[x.email]) people[x.email] = { email: x.email, name: x.name || x.email.split('@')[0], lastDay: '' };
+      else if (x.enabled && x.email && people[x.email] && x.name && !people[x.email].lastDay) people[x.email].name = x.name;
     });
     function dayInfo(ymd) {
       var d = byDay[ymd] || { all: { opens: 0, docs: 0, actions: 0 }, by: {} }, dd = dailyBy[ymd];

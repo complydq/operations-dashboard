@@ -43,6 +43,10 @@ export function applyNotes(people, notesByContact) {
   return people.map((c) => {
     const list = notesByContact[c.id];
     if (!list || !list.length) return c;
-    return Object.assign({}, c, { notes: (c.notes || []).concat(list) });
+    // A dashboard note whose text now exists as a GoHighLevel note on the contact shows once (the note reached GoHighLevel).
+    const ghl = (c.notes || []), seen = {};
+    ghl.forEach((n) => { seen[String(n.body || n.text || '').trim()] = true; });
+    const local = list.filter((n) => !seen[String(n.body || n.text || '').trim()]);
+    return Object.assign({}, c, { notes: ghl.concat(local) });
   });
 }

@@ -1,6 +1,7 @@
 // Live task data for the page. Reads and writes Firestore. Starts only after an approved sign in.
 // v01.00.31: counts usage per person per Pacific day (usageUser), loads contacts only when the page asks, and reads usage for the Usage tab.
 // v01.00.32: the Usage tab reads a just saved last seen time as an estimate.
+// v01.00.33: write back. A person with the ghlWrite page key queues changes for GoHighLevel (changeQueue) and watches each item.
 import { collection, doc, onSnapshot, getDoc, getDocs, getCountFromServer, setDoc, updateDoc, serverTimestamp, increment, documentId, query, orderBy, limit, where }
   from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
 import { db } from './auth-gate.js';
@@ -21,7 +22,9 @@ let notesBy = {};
 let current = { tasks: [], settings: null, log: [], people: [], deals: [], error: '' };
 const push = (patch) => { current = Object.assign({}, current, patch); window.OpsData.emit(current); };
 let who = '';
+let queueStops = {};
 let session = null; // The signed in person's access and helpers, kept for the lazy contact listeners.
+let stopAppts = null, apptsBase = [];
 let contactsState = 'idle'; // idle, loading, ready
 
 // ---- Usage counting (v01.00.31). Counts only opens, records loaded, actions, and last seen. Never page names or content. ----
@@ -69,11 +72,12 @@ export function usageSnapshot() { return { docs: usage.docs, actions: usage.acti
 // and the record counts. A count that the person cannot read stays null.
 async function loadUsage(from, to) {
   const count = (name) => getCountFromServer(collection(db, name)).then((s) => s.data().count, () => null);
-  const [u, d, s, tasks, contacts, deals, log] = await Promise.all([
+  const [u, d, s, tasks, contacts, deals, log, rosterSnap] = await Promise.all([
     getDocs(query(collection(db, 'usageUser'), where('day', '>=', from), where('day', '<=', to))),
     getDocs(query(collection(db, 'usageDaily'), where(documentId(), '>=', from), where(documentId(), '<=', to))),
     getDoc(doc(db, 'dashboardState', 'syncStatus')),
-    count('tasks'), count('contacts'), count('deals'), count('activity')
+    count('tasks'), count('contacts'), count('deals'), count('activity'),
+    getDoc(doc(db, 'dashboardState', 'roster')).then((x) => x, () => null)
   ]);
   countDocs(u.size + d.size + 1);
   const ms = (v) => (v && v.toMillis ? v.toMillis() : 0);
@@ -84,7 +88,8 @@ async function loadUsage(from, to) {
     users: u.docs.map((x) => { const v = x.data(est); return { day: v.day, email: v.email, name: v.name || '', opens: v.opens || 0, docsLoaded: v.docsLoaded || 0, actions: v.actions || 0, lastSeen: ms(v.lastSeen) || ms(v.updatedAt) }; }),
     daily: d.docs.map((x) => { const v = x.data(); return { day: x.id, bridgeReads: typeof v.bridgeReads === 'number' ? v.bridgeReads : null, bridgeWrites: typeof v.bridgeWrites === 'number' ? v.bridgeWrites : null }; }),
     status: st ? { lastRunAt: ms(st.lastRunAt), lastOkAt: ms(st.lastOkAt), error: typeof st.error === 'string' ? st.error : '', fsReads: typeof st.fsReads === 'number' ? st.fsReads : null, fsWrites: typeof st.fsWrites === 'number' ? st.fsWrites : null } : null,
-    counts: { tasks, contacts, deals, log }
+    counts: { tasks, contacts, deals, log },
+    roster: rosterSnap && rosterSnap.exists() && Array.isArray(rosterSnap.data().users) ? rosterSnap.data().users.map((x) => ({ email: String(x.email || ''), name: String(x.name || ''), enabled: x.enabled === true })) : null
   };
 }
 
@@ -136,6 +141,7 @@ export function startData(email, access) {
   contactsState = 'idle';
   push({ contactsState });
   startUsage();
+  loadWriteState();
   // Settings for the signed in person. Read once at sign in.
   getDoc(doc(db, 'userPrefs', who.toLowerCase())).then((snap) => countDocs(snap.exists() ? 1 : 0) || push({ prefs: snap.exists() ? clean(snap.data()) : null, prefsLoaded: true }),
     () => push({ prefs: null, prefsLoaded: true, prefsError: true }));
@@ -157,6 +163,7 @@ export function startData(email, access) {
   }
 }
 
+const full_ = (a) => a.role === 'admin' || a.pages.indexOf('allTasks') >= 0;
 // Starts the contact, note and deal listeners the first time the page asks (v01.00.31). Later calls do nothing.
 function loadContacts() {
   if (!session || contactsState !== 'idle') return;
@@ -173,17 +180,71 @@ function loadContacts() {
       (list) => { notesBy = {}; list.forEach((n) => { (notesBy[n.contactId] = notesBy[n.contactId] || []).push(n); }); pushPeople(); },
       () => { notesBy = {}; pushPeople(); push({ error: 'Saved contact notes could not load. Reload and try again.' }); });
   }
+  // Appointments (v01.00.34) and the reference lists the bridge writes (users, pipelines, calendars) for the edit forms.
+  if (has('contacts')) {
+    stopAppts = listenMerged(acctQueries('appointments'), (d) => Object.assign({ id: d.id, title: '', start: '', end: '', contactId: '', status: '', calendar: '', account: '' }, clean(d.data()), { id: d.id }),
+      (appts) => { apptsBase = appts; push({ appts }); }, () => push({ appts: [] }));
+  }
+  if (has('contacts') || has('deals')) {
+    const names = full_(a) ? ['OSAGE', 'COMPLYDQ', 'MAGIS'] : a.contactAccounts;
+    Promise.all(names.map((n) => getDoc(doc(db, 'dashboardState', 'ghlRefs_' + n)).then((x) => [n, x.exists() ? clean(x.data()) : null], () => [n, null]))).then((rows) => {
+      countDocs(rows.length);
+      const refs = {}; rows.forEach((r) => { if (r[1]) refs[r[0]] = { users: r[1].users || [], pipelines: r[1].pipelines || [], calendars: r[1].calendars || [] }; });
+      push({ refs });
+    });
+  }
   if (has('deals')) {
     stopDeals = listenMerged(acctQueries('deals'), (d) => Object.assign({ id: d.id, name: '', account: '', stage: '', status: 'open', value: 0 }, clean(d.data()), { id: d.id }),
       (deals) => push({ deals }), () => push({ deals: [], error: 'Deals could not load. Check your connection and reload.' }));
   }
 }
 
+// ---- Write back (v01.00.33) ----
+const canWriteKey = () => !!(session && session.a && session.a.pages.indexOf('ghlWrite') >= 0);
+let queueSeq = 0;
+const queueSnap = (id, d) => {
+  const v = d || {};
+  const prev = (current.queue || {})[id];
+  const q = Object.assign({}, current.queue || {}, { [id]: { id, seq: prev ? prev.seq : ++queueSeq, at: prev ? prev.at : Date.now(), status: v.status || 'Pending', error: v.error || '', type: v.type || '', account: v.account || '', contactId: v.contactId || '', taskId: v.taskId || '', payload: v.payload ? clean(v.payload) : (prev ? prev.payload : null), result: v.result ? clean(v.result) : null } });
+  push({ queue: q });
+};
+function watchQueueItem(id) {
+  if (queueStops[id]) return;
+  queueStops[id] = onSnapshot(doc(db, 'changeQueue', id), (snap) => { if (snap.exists()) queueSnap(id, snap.data()); }, () => {});
+}
+// Reads the write switch (and for an admin the queue speed) and the person's own unfinished queue items.
+async function loadWriteState() {
+  if (!canWriteKey()) { push({ writeCfg: { ready: true, key: false, on: false, queueMinutes: 1 } }); return; }
+  let on = false, qm = 1;
+  try { const c = await getDoc(doc(db, 'dashboardState', 'config')); on = !!(c.exists() && c.data().ghlWritesEnabled === true); } catch (e) { on = false; }
+  try { const w = await getDoc(doc(db, 'dashboardState', 'writeConfig')); if (w.exists() && [1, 2, 5].indexOf(w.data().queueMinutes) >= 0) qm = w.data().queueMinutes; } catch (e) { qm = 1; }
+  countDocs(2);
+  push({ writeCfg: { ready: true, key: true, on, queueMinutes: qm } });
+  try {
+    const snap = await getDocs(query(collection(db, 'changeQueue'), where('requestedBy', '==', who.toLowerCase()), where('status', 'in', ['Pending', 'Sending'])));
+    countDocs(snap.size);
+    snap.docs.forEach((d) => { queueSnap(d.id, d.data()); watchQueueItem(d.id); });
+  } catch (e) { /* the person sees no earlier items */ }
+}
+// Adds one change to the queue. Resolves with the new item id after the database confirms the write.
+function queueChange(item) {
+  if (!canWriteKey()) return Promise.reject({ code: 'permission-denied' });
+  const ref = doc(collection(db, 'changeQueue'));
+  const body = { type: item.type, account: item.account, contactId: item.contactId || '', taskId: item.taskId || '', payload: clean(item.payload || {}), requestedBy: who.toLowerCase(), requestedAt: serverTimestamp(), status: 'Pending' };
+  countAction();
+  return setDoc(ref, body).then(() => { queueSnap(ref.id, { status: 'Pending', type: body.type, account: body.account, contactId: body.contactId, taskId: body.taskId, payload: body.payload }); watchQueueItem(ref.id); return ref.id; });
+}
+function saveQueueSpeed(m) {
+  return setDoc(doc(db, 'dashboardState', 'writeConfig'), { queueMinutes: Number(m), updatedBy: who, updatedAt: serverTimestamp() }).then(() => { push({ writeCfg: Object.assign({}, current.writeCfg || {}, { queueMinutes: Number(m) }) }); });
+}
+
 export function stopData(keepState) {
-  [stop, stopSettings, stopLog, stopContacts, stopDeals, stopAccess, stopOverlays, stopNotes].forEach((s) => { if (s) s(); });
-  stop = stopSettings = stopLog = stopContacts = stopDeals = stopAccess = stopOverlays = stopNotes = null;
+  [stop, stopSettings, stopLog, stopContacts, stopDeals, stopAccess, stopOverlays, stopNotes, stopAppts].forEach((s) => { if (s) s(); });
+  Object.keys(queueStops).forEach((k) => { try { queueStops[k](); } catch (e) { /* closed */ } });
+  queueStops = {};
+  stop = stopSettings = stopLog = stopContacts = stopDeals = stopAccess = stopOverlays = stopNotes = stopAppts = null; apptsBase = [];
   baseTasks = []; overlays = {}; basePeople = []; notesBy = {};
-  if (!keepState) { stopUsage(); session = null; contactsState = 'idle'; push({ tasks: [], settings: null, log: [], people: [], deals: [], prefs: null, prefsLoaded: false, contactsState: 'idle', error: '' }); }
+  if (!keepState) { stopUsage(); session = null; contactsState = 'idle'; push({ tasks: [], settings: null, log: [], people: [], deals: [], appts: [], refs: {}, prefs: null, prefsLoaded: false, contactsState: 'idle', queue: {}, writeCfg: null, error: '' }); }
 }
 
 const fail = () => push({ error: 'That change did not save. Reload and try again.' });
@@ -219,6 +280,9 @@ window.OpsData.setImpl({
     contactId: con.id, account: con.account || '', text: String(text), by: window.OpsAuth.first(), byEmail: who, at: serverTimestamp()
   }); },
   loadContacts: () => loadContacts(),
+  queueChange: (item) => queueChange(item),
+  saveQueueSpeed: (m) => saveQueueSpeed(m),
+  reloadWriteState: () => loadWriteState(),
   loadUsage: (from, to) => loadUsage(from, to),
   flushUsage: () => flushUsage(),
   savePrefs: (p) => setDoc(doc(db, 'userPrefs', who.toLowerCase()), Object.assign(clean(p), { updatedAt: serverTimestamp() })),
